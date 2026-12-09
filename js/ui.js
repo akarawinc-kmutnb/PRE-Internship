@@ -44,9 +44,13 @@ const UI_MODULE = (() => {
 
     function copyCurrentPageLink() {
         const url = window.location.href;
-        navigator.clipboard.writeText(url).then(() => {
-            showToast('คัดลอกลิงก์หน้าย่อยนี้แล้ว! นำไปวางใน Google Sites ได้เลย', 'info');
-        });
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(url).then(() => {
+                showToast('คัดลอกลิงก์หน้าย่อยนี้แล้ว! นำไปวางใน Google Sites ได้เลย', 'info');
+            });
+        } else {
+            showToast('URL ปัจจุบัน: ' + url, 'info');
+        }
     }
 
     return {

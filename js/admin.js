@@ -4,7 +4,6 @@
 const ADMIN_MODULE = (() => {
     let currentFilterStep = 'ALL';
 
-    // หน้าย่อย 1: ภาพรวม Dashboard & Pipeline
     function renderOverview() {
         const { requests } = STATE_MODULE.getState();
         const countStep1 = requests.filter(r => r.step === 1).length;
@@ -23,7 +22,7 @@ const ADMIN_MODULE = (() => {
         return `
             <div class="space-y-6">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    ${renderKpiCard('1. รอตรวจคำร้อง', countStep1, 'ALL' === currentFilterStep ? false : currentFilterStep == 1, '1', 'border-amber-400')}
+                    ${renderKpiCard('1. รอตรวจคำร้อง', countStep1, currentFilterStep == 1, '1', 'border-amber-400')}
                     ${renderKpiCard('2-3. รอใบตอบรับ', countStep2, currentFilterStep == 2, '2', 'border-blue-400')}
                     ${renderKpiCard('4. รอออกใบส่งตัว', countStep4, currentFilterStep == 4, '4', 'border-purple-400')}
                     ${renderKpiCard('5-8. กำลังฝึกงาน', countActive, currentFilterStep === 'ACTIVE', 'ACTIVE', 'border-cyan-400')}
@@ -96,7 +95,6 @@ const ADMIN_MODULE = (() => {
         return `<button onclick="ADMIN_MODULE.viewDetailModal('${req.id}')" class="text-slate-600 hover:text-indigo-600 border border-slate-200 px-3 py-1.5 rounded-lg text-xs">ดูรายละเอียด</button>`;
     }
 
-    // หน้าต่าง Split-Screen สร้างเอกสารราชการ
     function openLetterModal(reqId, type) {
         const req = STATE_MODULE.getState().requests.find(r => r.id === reqId);
         const isRequest = type === 'REQUEST';
@@ -148,11 +146,11 @@ const ADMIN_MODULE = (() => {
 
         if (type === 'REQUEST') {
             req.requestDocNo = docNo;
-            req.step = 2; // ออกหนังสือขอความอนุเคราะห์แล้ว
+            req.step = 2;
             UI_MODULE.showToast(`ออกหนังสือขอความอนุเคราะห์ (${docNo}) เรียบร้อยแล้ว`);
         } else {
             req.dispatchDocNo = docNo;
-            req.step = 5; // ออกหนังสือส่งตัวแล้ว -> พร้อมเข้าฝึกงาน
+            req.step = 5;
             UI_MODULE.showToast(`ออกหนังสือส่งตัว (${docNo}) เรียบร้อยแล้ว`);
         }
         STATE_MODULE.saveState();
@@ -175,7 +173,6 @@ const ADMIN_MODULE = (() => {
         `);
     }
 
-    // หน้าย่อย 2: จัดการฐานข้อมูลบริษัท
     function renderCompanies() {
         const { companies } = STATE_MODULE.getState();
         return `
@@ -232,7 +229,6 @@ const ADMIN_MODULE = (() => {
         ROUTER_MODULE.refresh();
     }
 
-    // หน้าย่อย 3: สรุปผลประเมินและส่งเกรด (ขั้นที่ 9)
     function renderGrades() {
         const { requests } = STATE_MODULE.getState();
         return `

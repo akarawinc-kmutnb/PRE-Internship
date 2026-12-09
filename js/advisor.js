@@ -2,7 +2,6 @@
  * ADVISOR_MODULE: หน้าย่อยและฟังก์ชันสำหรับอาจารย์นิเทศก์ (ขั้นตอนที่ 6-8)
  */
 const ADVISOR_MODULE = (() => {
-    // หน้าย่อย 1: บริษัทในความดูแล & นัดนิเทศ & ประเมิน (ขั้นที่ 7-8)
     function renderMyCompanies() {
         const state = STATE_MODULE.getState();
         const advisorName = state.currentUser.advisorName;
@@ -63,7 +62,6 @@ const ADVISOR_MODULE = (() => {
         `;
     }
 
-    // หน้าย่อย 2: เลือกบริษัทเป็นที่ปรึกษา (ขั้นที่ 6)
     function renderSelectCompany() {
         const state = STATE_MODULE.getState();
         const availableCompanies = state.companies.filter(c => !c.advisor);
@@ -118,7 +116,6 @@ const ADVISOR_MODULE = (() => {
         ROUTER_MODULE.navigate('advisor-my');
     }
 
-    // ขั้นที่ 7: นัดวันนิเทศและออกหนังสือขอเข้านิเทศ
     function openScheduleModal(reqId) {
         const req = STATE_MODULE.getState().requests.find(r => r.id === reqId);
         const docNo = `ศธ 0521.1/${Math.floor(300 + Math.random() * 600)}`;
@@ -163,7 +160,6 @@ const ADVISOR_MODULE = (() => {
         ROUTER_MODULE.refresh();
     }
 
-    // ขั้นที่ 8: ประเมินการนิเทศ
     function openEvaluateModal(reqId) {
         const req = STATE_MODULE.getState().requests.find(r => r.id === reqId);
         UI_MODULE.openModal(`แบบประเมินการนิเทศงาน (ขั้นที่ 8): ${req.studentName}`, `

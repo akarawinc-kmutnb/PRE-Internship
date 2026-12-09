@@ -1,6 +1,5 @@
 /**
  * ROUTER_MODULE: ควบคุมการสลับหน้าย่อยผ่าน URL Hash (#admin-overview, #advisor-my ฯลฯ)
- * รองรับการฝังแยกหน้าใน Google Sites
  */
 const ROUTER_MODULE = (() => {
     const ROUTES = {
@@ -56,7 +55,6 @@ const ROUTER_MODULE = (() => {
         document.getElementById('page-hash-badge').innerText = '#' + currentRoute;
         document.getElementById('main-content').innerHTML = route.render();
 
-        // Update active state in sidebar
         document.querySelectorAll('.nav-item').forEach(el => {
             el.classList.toggle('active', el.dataset.route === currentRoute);
         });

@@ -1,13 +1,12 @@
 /**
  * STATE_MODULE: จัดการข้อมูลกลาง (Mock Database) และบันทึกลง LocalStorage
- * รองรับการทำงานทั้ง 9 ขั้นตอนแบบ Real-time ข้ามหน้าย่อย
  */
 const STATE_MODULE = (() => {
     const STORAGE_KEY = 'internship_system_data_v2';
 
     const DEFAULT_DATA = {
         currentUser: {
-            role: 'admin', // 'admin', 'advisor', 'student'
+            role: 'admin',
             name: 'เจ้าหน้าที่ภาควิชา',
             advisorName: 'อ.ดร.มานะ รักเรียน',
             studentId: '6601001'
@@ -30,7 +29,7 @@ const STATE_MODULE = (() => {
                 contactPerson: 'คุณวิภาดา HR Manager',
                 startDate: '2026-06-01',
                 endDate: '2026-09-30',
-                step: 1, // 1 ถึง 9
+                step: 1,
                 requestDocNo: '',
                 dispatchDocNo: '',
                 visitDocNo: '',
@@ -52,7 +51,7 @@ const STATE_MODULE = (() => {
                 contactPerson: 'คุณวิภาดา HR Manager',
                 startDate: '2026-06-01',
                 endDate: '2026-09-30',
-                step: 4, // ส่งใบตอบรับแล้ว รอทำหนังสือส่งตัว
+                step: 4,
                 requestDocNo: 'ศธ 0521.1/101',
                 dispatchDocNo: '',
                 visitDocNo: '',
@@ -74,7 +73,7 @@ const STATE_MODULE = (() => {
                 contactPerson: 'คุณสมศักดิ์ ฝ่ายบุคคล',
                 startDate: '2026-06-01',
                 endDate: '2026-09-30',
-                step: 6, // อาจารย์เลือกบริษัทแล้ว รอนัดนิเทศ
+                step: 6,
                 requestDocNo: 'ศธ 0521.1/102',
                 dispatchDocNo: 'ศธ 0521.1/205',
                 visitDocNo: '',
@@ -96,7 +95,7 @@ const STATE_MODULE = (() => {
                 contactPerson: 'คุณนภา HR',
                 startDate: '2026-06-01',
                 endDate: '2026-09-30',
-                step: 9, // ส่งใบประเมินแล้ว รอสรุปเกรด
+                step: 9,
                 requestDocNo: 'ศธ 0521.1/103',
                 dispatchDocNo: 'ศธ 0521.1/206',
                 visitDocNo: 'ศธ 0521.1/301',
@@ -113,12 +112,20 @@ const STATE_MODULE = (() => {
     let state = loadState();
 
     function loadState() {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+        } catch (e) {
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
     }
 
     function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+            console.warn('LocalStorage not available', e);
+        }
     }
 
     function resetDemo() {

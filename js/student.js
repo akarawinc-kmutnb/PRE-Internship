@@ -2,7 +2,6 @@
  * STUDENT_MODULE: หน้าย่อยและฟังก์ชันสำหรับนักศึกษา (ขั้นตอนที่ 1, 3, 4, 5, 9)
  */
 const STUDENT_MODULE = (() => {
-    // หน้าย่อย 1: ติดตามสถานะ 9 ขั้นตอน & อัปโหลดเอกสาร
     function renderTracker() {
         const state = STATE_MODULE.getState();
         const myReq = state.requests.find(r => r.studentId === state.currentUser.studentId) || state.requests[0];
@@ -74,7 +73,6 @@ const STUDENT_MODULE = (() => {
         ROUTER_MODULE.refresh();
     }
 
-    // หน้าย่อย 2: ฟอร์มยื่นคำร้องขอฝึกงาน (ขั้นที่ 1)
     function renderApplyForm() {
         const { companies } = STATE_MODULE.getState();
         return `
