@@ -293,7 +293,7 @@ const ADMIN_MODULE = (() => {
 
     function exportGradesCsv() {
         const { requests } = STATE_MODULE.getState();
-        let csv = '﻿รหัสนักศึกษา,ชื่อ-สกุล,บริษัท,คะแนนนิเทศ,คะแนนบริษัท,เกรด\n';
+        let csv = '\uFEFFรหัสนักศึกษา,ชื่อ-สกุล,บริษัท,คะแนนนิเทศ,คะแนนบริษัท,เกรด\n';
         requests.forEach(r => {
             csv += `${r.studentId},${r.studentName},${r.companyName},${r.advisorScore || 0},${r.companyScore || 0},${r.grade || 'รอผล'}\n`;
         });
