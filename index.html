@@ -82,10 +82,10 @@
 
     <!-- Reusable Modal -->
     <div id="app-modal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-5xl w-full p-6 shadow-xl max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
                 <h3 id="modal-title" class="font-bold text-lg text-slate-800">หัวข้อ</h3>
-                <button onclick="UI_MODULE.closeModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                <button onclick="UI_MODULE.closeModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold leading-none">&times;</button>
             </div>
             <div id="modal-body"></div>
         </div>
@@ -94,12 +94,28 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-    <!-- Modular JavaScript Files -->
-    <script src="js/state.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/admin.js"></script>
-    <script src="js/advisor.js"></script>
-    <script src="js/student.js"></script>
-    <script src="js/router.js"></script>
+    <!-- 1. Core Modules -->
+    <script src="js/core/state.js"></script>
+    <script src="js/core/ui.js"></script>
+    <script src="js/core/document.js"></script>
+
+    <!-- 2. Admin Feature Modules -->
+    <script src="js/admin/dashboard.js"></script>
+    <script src="js/admin/letter_generator.js"></script>
+    <script src="js/admin/companies.js"></script>
+    <script src="js/admin/grades.js"></script>
+
+    <!-- 3. Advisor Feature Modules -->
+    <script src="js/advisor/select_company.js"></script>
+    <script src="js/advisor/my_companies.js"></script>
+    <script src="js/advisor/schedule_visit.js"></script>
+    <script src="js/advisor/evaluate_visit.js"></script>
+
+    <!-- 4. Student Feature Modules -->
+    <script src="js/student/tracker.js"></script>
+    <script src="js/student/apply_form.js"></script>
+
+    <!-- 5. Main Router (โหลดท้ายสุด) -->
+    <script src="js/core/router.js"></script>
 </body>
 </html>

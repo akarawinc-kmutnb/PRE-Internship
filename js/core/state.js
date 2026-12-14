@@ -1,8 +1,8 @@
 /**
- * STATE_MODULE: จัดการข้อมูลกลาง (Mock Database) และบันทึกลง LocalStorage
+ * STATE_MODULE: จัดการข้อมูลกลาง (Mock Database) และ LocalStorage
  */
 const STATE_MODULE = (() => {
-    const STORAGE_KEY = 'internship_system_data_v2';
+    const STORAGE_KEY = 'internship_system_data_v4';
 
     const DEFAULT_DATA = {
         currentUser: {
@@ -12,10 +12,10 @@ const STATE_MODULE = (() => {
             studentId: '6601001'
         },
         companies: [
-            { id: 'C01', name: 'บจก. เอเอบี เทคโนโลยี', province: 'กรุงเทพมหานคร', address: '123 ถ.ประชาราษฎร์ แขวงบางซื่อ เขตบางซื่อ กทม.', advisor: null },
-            { id: 'C02', name: 'บมจ. ซีดีอี กรุ๊ป', province: 'นนทบุรี', address: '88/9 ถ.งามวงศ์วาน อ.เมือง จ.นนทบุรี', advisor: 'อ.ดร.มานะ รักเรียน' },
-            { id: 'C03', name: 'บจก. เอฟจีเอช ซอฟต์แวร์', province: 'กรุงเทพมหานคร', address: '55 อาคารสาทรซิตี้ เขตสาทร กทม.', advisor: null },
-            { id: 'C04', name: 'บจก. ไอเจเค ดิจิทัล', province: 'ปทุมธานี', address: '99 คลองหลวง จ.ปทุมธานี', advisor: 'อ.สมศรี ใจดี' }
+            { id: 'C01', name: 'บจก. เอเอบี เทคโนโลยี', province: 'กรุงเทพมหานคร', address: '123 ถ.ประชาราษฎร์ แขวงบางซื่อ เขตบางซื่อ กรุงเทพฯ 10800', advisor: null },
+            { id: 'C02', name: 'บมจ. ซีดีอี กรุ๊ป', province: 'นนทบุรี', address: '88/9 ถ.งามวงศ์วาน อ.เมือง จ.นนทบุรี 11000', advisor: 'อ.ดร.มานะ รักเรียน' },
+            { id: 'C03', name: 'บจก. เอฟจีเอช ซอฟต์แวร์', province: 'กรุงเทพมหานคร', address: '55 อาคารสาทรซิตี้ เขตสาทร กรุงเทพฯ 10120', advisor: null },
+            { id: 'C04', name: 'บจก. ไอเจเค ดิจิทัล', province: 'ปทุมธานี', address: '99 ต.คลองหนึ่ง อ.คลองหลวง จ.ปทุมธานี 12120', advisor: 'อ.สมศรี ใจดี' }
         ],
         requests: [
             {
@@ -31,8 +31,11 @@ const STATE_MODULE = (() => {
                 endDate: '2026-09-30',
                 step: 1,
                 requestDocNo: '',
+                requestDocDate: '',
                 dispatchDocNo: '',
+                dispatchDocDate: '',
                 visitDocNo: '',
+                visitDocDate: '',
                 advisor: null,
                 visitDate: '',
                 visitType: 'ONSITE',
@@ -53,8 +56,11 @@ const STATE_MODULE = (() => {
                 endDate: '2026-09-30',
                 step: 4,
                 requestDocNo: 'ศธ 0521.1/101',
+                requestDocDate: '2026-04-10',
                 dispatchDocNo: '',
+                dispatchDocDate: '',
                 visitDocNo: '',
+                visitDocDate: '',
                 advisor: null,
                 visitDate: '',
                 visitType: 'ONSITE',
@@ -75,8 +81,11 @@ const STATE_MODULE = (() => {
                 endDate: '2026-09-30',
                 step: 6,
                 requestDocNo: 'ศธ 0521.1/102',
+                requestDocDate: '2026-04-12',
                 dispatchDocNo: 'ศธ 0521.1/205',
+                dispatchDocDate: '2026-05-15',
                 visitDocNo: '',
+                visitDocDate: '',
                 advisor: 'อ.ดร.มานะ รักเรียน',
                 visitDate: '',
                 visitType: 'ONSITE',
@@ -97,8 +106,11 @@ const STATE_MODULE = (() => {
                 endDate: '2026-09-30',
                 step: 9,
                 requestDocNo: 'ศธ 0521.1/103',
+                requestDocDate: '2026-04-14',
                 dispatchDocNo: 'ศธ 0521.1/206',
+                dispatchDocDate: '2026-05-18',
                 visitDocNo: 'ศธ 0521.1/301',
+                visitDocDate: '2026-08-01',
                 advisor: 'อ.สมศรี ใจดี',
                 visitDate: '2026-08-15',
                 visitType: 'ONLINE',
@@ -124,7 +136,7 @@ const STATE_MODULE = (() => {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-            console.warn('LocalStorage not available', e);
+            console.warn('LocalStorage error', e);
         }
     }
 

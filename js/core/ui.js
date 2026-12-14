@@ -1,5 +1,5 @@
 /**
- * UI_MODULE: จัดการ Modal, Toast Notification และการแปลงวันที่
+ * UI_MODULE: จัดการ Modal, Toast Notification และการแปลงวันที่ภาษาไทย
  */
 const UI_MODULE = (() => {
     function openModal(title, bodyHtml) {
@@ -24,7 +24,7 @@ const UI_MODULE = (() => {
             warning: 'bg-amber-500 text-white'
         };
         const toast = document.createElement('div');
-        toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-0 opacity-100`;
+        toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300`;
         toast.innerHTML = `<span>${message}</span>`;
         container.appendChild(toast);
 
@@ -36,7 +36,7 @@ const UI_MODULE = (() => {
 
     function formatThaiDate(dateStr) {
         if (!dateStr) return '-';
-        const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        const months = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
         const d = new Date(dateStr);
         if (isNaN(d)) return dateStr;
         return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear() + 543}`;

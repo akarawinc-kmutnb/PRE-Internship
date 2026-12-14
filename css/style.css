@@ -1,4 +1,4 @@
-/* Custom Styles for Internship Management Back-Office System */
+/* Custom Styles & Clean A4 Print Stylesheet */
 @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
 
 body {
@@ -13,11 +13,46 @@ body {
     font-weight: 600;
 }
 
-.step-badge {
-    transition: all 0.2s ease;
+/* Official A4 Paper Styling */
+.official-doc-paper {
+    font-family: 'Sarabun', sans-serif;
+    background: #ffffff;
+    color: #000000;
+    line-height: 1.75;
+    padding: 2rem 2.5rem;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    min-height: 27.5cm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
-/* Custom Scrollbar */
+/* ตัดหัวกระดาษและท้ายกระดาษ (URL/วันที่) ของเบราว์เซอร์ออกทั้งหมดตอนพิมพ์ */
+@page {
+    size: A4;
+    margin: 0;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #printable-document, #printable-document * {
+        visibility: visible;
+    }
+    #printable-document {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 2.2cm 2.5cm !important;
+        margin: 0 !important;
+    }
+}
+
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -28,7 +63,4 @@ body {
 ::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
 }

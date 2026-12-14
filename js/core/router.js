@@ -1,42 +1,35 @@
 /**
- * ROUTER_MODULE: ควบคุมการสลับหน้าย่อยผ่าน URL Hash (#admin-overview, #advisor-my ฯลฯ)
+ * ROUTER_MODULE: ควบคุมการสลับหน้าย่อยผ่าน URL Hash และเชื่อมโยงกับไฟล์แต่ละฟังก์ชัน
  */
 const ROUTER_MODULE = (() => {
     const ROUTES = {
         'admin-overview': {
             title: 'ภาพรวมคำร้องฝึกงาน (Admin Dashboard)',
-            role: 'admin',
-            render: () => ADMIN_MODULE.renderOverview()
+            render: () => ADMIN_DASHBOARD.render()
         },
         'admin-companies': {
             title: 'ฐานข้อมูลสถานประกอบการ',
-            role: 'admin',
-            render: () => ADMIN_MODULE.renderCompanies()
+            render: () => ADMIN_COMPANIES.render()
         },
         'admin-grades': {
             title: 'สรุปคะแนนประเมินและตัดเกรด (ขั้นที่ 9)',
-            role: 'admin',
-            render: () => ADMIN_MODULE.renderGrades()
+            render: () => ADMIN_GRADES.render()
         },
         'advisor-my': {
             title: 'บริษัทในความดูแล & นัดนิเทศ (ขั้นที่ 7-8)',
-            role: 'advisor',
-            render: () => ADVISOR_MODULE.renderMyCompanies()
+            render: () => ADVISOR_MY_COMPANIES.render()
         },
         'advisor-select': {
             title: 'เลือกบริษัทเป็นที่ปรึกษา (ขั้นที่ 6)',
-            role: 'advisor',
-            render: () => ADVISOR_MODULE.renderSelectCompany()
+            render: () => ADVISOR_SELECT_COMPANY.render()
         },
         'student-tracker': {
             title: 'ติดตามสถานะการฝึกงาน 9 ขั้นตอน',
-            role: 'student',
-            render: () => STUDENT_MODULE.renderTracker()
+            render: () => STUDENT_TRACKER.render()
         },
         'student-apply': {
             title: 'ยื่นคำร้องขอฝึกงานใหม่ (ขั้นที่ 1)',
-            role: 'student',
-            render: () => STUDENT_MODULE.renderApplyForm()
+            render: () => STUDENT_APPLY.render()
         }
     };
 
