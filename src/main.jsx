@@ -110,7 +110,16 @@ const initialRequests = [
 
 function loadState() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { requests: initialRequests, activeRole: 'student', selectedId: 'REQ-2026-001' };
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved?.requests) throw new Error('Invalid saved state');
+    return {
+      activeRole: saved.activeRole || 'student',
+      selectedId: saved.selectedId || saved.requests[0]?.id,
+      requests: saved.requests.map(request => ({
+        ...request,
+        trainingRecords: Array.isArray(request.trainingRecords) ? request.trainingRecords : []
+      }))
+    };
   } catch {
     return { requests: initialRequests, activeRole: 'student', selectedId: 'REQ-2026-001' };
   }
@@ -500,3 +509,14 @@ function CompanyModal({ state, updateRequest, close, notify }) {
     </section>
   );
 }
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error('ไม่พบ root element สำหรับแสดง React application');
+}
+
+createRoot(rootElement).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
