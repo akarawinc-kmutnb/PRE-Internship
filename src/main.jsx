@@ -47,20 +47,7 @@ const initialRequests = [
       referral: { no: 'อว 0603/ว.205', created: false, signed: false },
       visit: { no: 'อว 0603/ว.312', created: false, signed: false }
     },
-    trainingRecords: [
-      {
-        id: 1,
-        date: '2026-05-04',
-        time: '08:30-17:00',
-        work: 'ปฐมนิเทศและตั้งค่าสภาพแวดล้อมการทำงาน',
-        learning: 'ศึกษา Git, Node.js และ Design System ของทีม',
-        supervisorComment: 'ปฏิบัติงานตามกำหนดและรับผิดชอบดี',
-        studentName: 'นายธนกร วัฒนากูล',
-        supervisorName: 'คุณนภัสสร',
-        advisorName: '',
-        signedAt: '2026-05-04'
-      }
-    ]
+    bookAssessment: null
   },
   {
     id: 'REQ-2026-002',
@@ -82,7 +69,7 @@ const initialRequests = [
       referral: { no: 'อว 0603/ว.188', created: true, signed: true },
       visit: { no: 'อว 0603/ว.301', created: false, signed: false }
     },
-    trainingRecords: []
+    bookAssessment: null
   },
   {
     id: 'REQ-2026-003',
@@ -104,7 +91,7 @@ const initialRequests = [
       referral: { no: 'อว 0603/ว.150', created: true, signed: true },
       visit: { no: 'อว 0603/ว.290', created: true, signed: true }
     },
-    trainingRecords: []
+    bookAssessment: null
   }
 ];
 
@@ -115,9 +102,9 @@ function loadState() {
     return {
       activeRole: saved.activeRole || 'student',
       selectedId: saved.selectedId || saved.requests[0]?.id,
-      requests: saved.requests.map(request => ({
+      requests: saved.requests.map(({ trainingRecords, ...request }) => ({
         ...request,
-        trainingRecords: Array.isArray(request.trainingRecords) ? request.trainingRecords : []
+        bookAssessment: request.bookAssessment || null
       }))
     };
   } catch {
@@ -200,7 +187,7 @@ function App() {
             notify={notify}
           />
         )}
-        {state.activeRole === 'staff' && <StaffView state={state} selected={selected} selectRequest={selectRequest} updateRequest={updateRequest} notify={notify} />}
+        {state.activeRole === 'staff' && <StaffView state={state} selected={selected} selectRequest={selectRequest} updateRequest={updateRequest} setModal={setModal} notify={notify} />}
         {state.activeRole === 'head' && <HeadView state={state} updateRequest={updateRequest} notify={notify} />}
         {state.activeRole === 'advisor' && <AdvisorView state={state} updateRequest={updateRequest} notify={notify} />}
       </main>
@@ -209,10 +196,15 @@ function App() {
         <div className="modal-backdrop" onMouseDown={e => e.target === e.currentTarget && setModal(null)}>
           {modal.type === 'reset' ? (
             <div className="modal small"><h3>รีเซ็ตข้อมูลตัวอย่างทั้งหมด?</h3><p>ข้อมูลทดสอบจะถูกคืนค่าเริ่มต้น</p><div className="actions"><button onClick={() => setModal(null)}>ยกเลิก</button><button className="danger" onClick={reset}>ยืนยันรีเซ็ต</button></div></div>
-          ) : modal.type === 'record' ? (
-            <RecordModal request={selected} updateRequest={updateRequest} close={() => setModal(null)} notify={notify} />
-          ) : modal.type === 'print' ? (
-            <PrintModal request={selected} close={() => setModal(null)} />
+          ) : modal.type === 'book-template' ? (
+            <BookTemplateModal request={selected} close={() => setModal(null)} />
+          ) : modal.type === 'book-review' ? (
+            <BookReviewModal
+              request={state.requests.find(r => r.id === modal.requestId)}
+              updateRequest={updateRequest}
+              close={() => setModal(null)}
+              notify={notify}
+            />
           ) : modal.type === 'document' ? (
             <DocumentModal request={selected} type={modal.document} close={() => setModal(null)} />
           ) : modal.type === 'new' ? (
@@ -285,78 +277,89 @@ function StudentView({ state, selected, selectRequest, updateRequest, setModal, 
 
       <section className="panel document-section">
         <div className="panel-title">
-          <div><h2>เล่มบันทึกการฝึกงาน</h2><p>บันทึกประจำวันและรับรองโดยพี่เลี้ยง อาจารย์นิเทศก์ และนักศึกษา ไม่ต้องส่งให้เจ้าหน้าที่ภาคตรวจก่อนประเมิน</p></div>
-          <div className="actions"><button onClick={() => setModal({ type: 'record' })}>เพิ่มบันทึก</button><button className="primary" onClick={() => setModal({ type: 'print' })}>พิมพ์ / ส่งออกเป็น PDF</button></div>
+          <div><h2>แบบฟอร์มเล่มบันทึกการฝึกงาน</h2><p>ดาวน์โหลดแบบฟอร์มไปกรอกและรวบรวมลายเซ็นในเล่มจริง จากนั้นนำเล่มให้เจ้าหน้าที่ตรวจและบันทึกผลในระบบ</p></div>
+          <div className="actions"><button className="primary" onClick={() => setModal({ type: 'book-template' })}>ดาวน์โหลดแบบฟอร์ม / พิมพ์เป็น PDF</button></div>
         </div>
-        {selected.trainingRecords.length === 0 ? <div className="empty">ยังไม่มีรายการบันทึกในเล่ม</div> : (
-          <div className="record-list">
-            {selected.trainingRecords.map(record => (
-              <article className="record" key={record.id}>
-                <div className="record-date">{record.date}</div>
-                <div><strong>{record.work}</strong><p>{record.learning}</p><small>เวลา {record.time}</small></div>
-                <div className="signatures"><span>นักศึกษา: {record.studentName}</span><span>พี่เลี้ยง: {record.supervisorName}</span><span>อาจารย์นิเทศก์: {record.advisorName || 'รอลงนาม'}</span></div>
-              </article>
-            ))}
-          </div>
-        )}
+        <div className={`book-review-status ${selected.bookAssessment ? selected.bookAssessment.result : 'not-reviewed'}`}>
+          <strong>{selected.bookAssessment ? (selected.bookAssessment.result === 'approved' ? 'ผลตรวจเล่ม: ผ่าน' : 'ผลตรวจเล่ม: ต้องแก้ไข') : 'ผลตรวจเล่ม: ยังไม่มีการประเมิน'}</strong>
+          {selected.bookAssessment && <p>{selected.bookAssessment.comment || 'ไม่มีข้อเสนอแนะเพิ่มเติม'} · ผู้ประเมิน {selected.bookAssessment.assessedBy} · {selected.bookAssessment.assessedAt}</p>}
+        </div>
       </section>
     </>
   );
 }
 
-function RecordModal({ request, updateRequest, close, notify }) {
-  const submit = event => {
-    event.preventEvent?.();
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const record = {
-      id: Date.now(),
-      date: data.get('date'),
-      time: data.get('time'),
-      work: data.get('work'),
-      learning: data.get('learning'),
-      supervisorComment: data.get('comment'),
-      studentName: request.studentName,
-      supervisorName: data.get('supervisor'),
-      advisorName: data.get('advisor'),
-      signedAt: data.get('date')
-    };
-    updateRequest(request.id, r => ({ ...r, trainingRecords: [record, ...r.trainingRecords] }));
-    close();
-    notify('เพิ่มรายการลงในเล่มบันทึกแล้ว');
-  };
+function BookTemplateModal({ request, close }) {
   return (
-    <form className="modal" onSubmit={submit}>
-      <h2>เพิ่มรายการบันทึกการฝึกงาน</h2>
-      <div className="form-grid">
-        <label>วันที่<input required name="date" type="date" defaultValue="2026-06-20" /></label>
-        <label>เวลา<input required name="time" defaultValue="08:30-17:00" /></label>
-        <label className="wide">งานที่ปฏิบัติ<textarea required name="work" rows="3" /></label>
-        <label className="wide">สิ่งที่ได้เรียนรู้<textarea required name="learning" rows="3" /></label>
-        <label>พี่เลี้ยง<input required name="supervisor" defaultValue="คุณนภัสสร" /></label>
-        <label>อาจารย์นิเทศก์<input name="advisor" defaultValue={request.advisorName} /></label>
-        <label className="wide">ข้อคิดเห็นจากพี่เลี้ยง<textarea name="comment" rows="2" /></label>
-      </div>
-      <div className="actions"><button type="button" onClick={close}>ยกเลิก</button><button type="submit" className="primary">บันทึกในเล่ม</button></div>
-    </form>
-  );
-}
-
-function PrintModal({ request, close }) {
-  return (
-    <div className="modal print-modal">
-      <div className="print-actions no-print"><h2>ตัวอย่างเล่มบันทึกการฝึกงาน</h2><div className="actions"><button onClick={close}>ปิด</button><button className="primary" onClick={() => window.print()}>พิมพ์ / บันทึก PDF</button></div></div>
-      <div className="print-book">
-        <header><h1>เล่มบันทึกการฝึกงานสหกิจศึกษา</h1><p>{request.studentName} · รหัส {request.studentId}</p><p>{request.companyName} · {request.position}</p></header>
-        {request.trainingRecords.map((r, i) => (
-          <article className="print-page" key={r.id}>
-            <h3>รายการที่ {i + 1} · วันที่ {r.date}</h3>
-            <table><tbody><tr><th>เวลาปฏิบัติงาน</th><td>{r.time}</td></tr><tr><th>งานที่ปฏิบัติ</th><td>{r.work}</td></tr><tr><th>สิ่งที่ได้เรียนรู้</th><td>{r.learning}</td></tr><tr><th>ข้อคิดเห็นพี่เลี้ยง</th><td>{r.supervisorComment || '-'}</td></tr></tbody></table>
-            <div className="print-signatures"><div>ลงชื่อพี่เลี้ยง<br/><b>{r.supervisorName}</b><small>วันที่ {r.signedAt}</small></div><div>ลงชื่อนักศึกษา<br/><b>{r.studentName}</b></div><div>ลงชื่ออาจารย์นิเทศก์<br/><b>{r.advisorName || '........................'}</b></div></div>
-          </article>
+    <div className="modal template-modal">
+      <div className="print-actions no-print"><div><h2>แบบฟอร์มเล่มบันทึกการฝึกงาน</h2><p>เลือก “Save as PDF” ในหน้าต่างพิมพ์เพื่อดาวน์โหลดเป็นไฟล์ PDF</p></div><div className="actions"><button onClick={close}>ปิด</button><button className="primary" onClick={() => window.print()}>พิมพ์ / บันทึก PDF</button></div></div>
+      <div className="book-template">
+        <section className="template-cover">
+          <h1>เล่มบันทึกการฝึกงาน</h1>
+          <h2>แบบบันทึกการปฏิบัติงานและการรับรอง</h2>
+          <div className="cover-fields">
+            <p>ชื่อนักศึกษา: {request.studentName}</p>
+            <p>รหัสนักศึกษา: {request.studentId}</p>
+            <p>สาขาวิชา: {request.major}</p>
+            <p>สถานประกอบการ: {request.companyName}</p>
+            <p>ตำแหน่ง: {request.position}</p>
+            <p>ระยะเวลาฝึกงาน: {request.startDate} ถึง {request.endDate}</p>
+          </div>
+          <div className="cover-approval">ลงชื่อผู้รับรองเล่ม<br/><br/>พี่เลี้ยง ____________________ &nbsp; อาจารย์นิเทศก์ ____________________</div>
+        </section>
+        {Array.from({ length: 5 }, (_, index) => (
+          <section className="template-daily-page" key={index}>
+            <h2>บันทึกการปฏิบัติงานประจำวัน</h2>
+            <div className="template-meta"><span>วันที่ ____________________</span><span>เวลา ____________________</span></div>
+            <div className="template-writing"><strong>งานที่ปฏิบัติ / รายละเอียด</strong>{Array.from({ length: 5 }, (_, line) => <i key={line} />)}</div>
+            <div className="template-writing"><strong>ความรู้หรือทักษะที่ได้รับ / ปัญหาและการแก้ไข</strong>{Array.from({ length: 4 }, (_, line) => <i key={line} />)}</div>
+            <div className="template-writing"><strong>ข้อคิดเห็นจากพี่เลี้ยง</strong>{Array.from({ length: 2 }, (_, line) => <i key={line} />)}</div>
+            <div className="template-signatures">
+              <span>นักศึกษา<br/>ลงชื่อ ____________________<br/>วันที่ __________</span>
+              <span>พี่เลี้ยง<br/>ลงชื่อ ____________________<br/>วันที่ __________</span>
+              <span>อาจารย์นิเทศก์<br/>ลงชื่อ ____________________<br/>วันที่ __________</span>
+              <span>ผู้รับรองอื่น (ถ้ามี)<br/>ลงชื่อ ____________________<br/>วันที่ __________</span>
+            </div>
+          </section>
         ))}
       </div>
     </div>
+  );
+}
+
+function BookReviewModal({ request, updateRequest, close, notify }) {
+  const submit = event => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    updateRequest(request.id, r => ({
+      ...r,
+      bookAssessment: {
+        result: data.get('result'),
+        comment: data.get('comment').trim(),
+        assessedBy: data.get('assessedBy').trim(),
+        assessedAt: new Date().toLocaleString('th-TH')
+      }
+    }));
+    close();
+    notify('บันทึกผลตรวจเล่มบันทึกการฝึกงานแล้ว');
+  };
+  return (
+    <form className="modal" onSubmit={submit}>
+      <h2>บันทึกผลตรวจเล่มบันทึกการฝึกงาน</h2>
+      <p>{request.studentName} ({request.studentId}) · {request.companyName}</p>
+      <div className="form-grid">
+        <label>ผลการตรวจ
+          <select required name="result" defaultValue={request.bookAssessment?.result || ''}>
+            <option value="" disabled>เลือกผลการตรวจ</option>
+            <option value="approved">ผ่าน</option>
+            <option value="revision_required">ต้องแก้ไข / นำส่งใหม่</option>
+          </select>
+        </label>
+        <label>ผู้ประเมิน<input required name="assessedBy" defaultValue={request.bookAssessment?.assessedBy || 'เจ้าหน้าที่ภาควิชา'} /></label>
+        <label className="wide">ข้อเสนอแนะ / รายการที่ต้องแก้ไข<textarea name="comment" rows="4" defaultValue={request.bookAssessment?.comment || ''} /></label>
+      </div>
+      <div className="actions"><button type="button" onClick={close}>ยกเลิก</button><button type="submit" className="primary">บันทึกผลตรวจ</button></div>
+    </form>
   );
 }
 
@@ -386,7 +389,7 @@ function NewRequestModal({ state, setState, close, notify }) {
         referral: { no: `อว 0603/ว.${500 + number}`, created: false, signed: false },
         visit: { no: `อว 0603/ว.${600 + number}`, created: false, signed: false }
       },
-      trainingRecords: []
+      bookAssessment: null
     };
     setState(prev => ({ ...prev, requests: [request, ...prev.requests], selectedId: id }));
     close();
@@ -419,7 +422,7 @@ function DocumentModal({ request, type, close }) {
   );
 }
 
-function StaffView({ state, selected, selectRequest, updateRequest, notify }) {
+function StaffView({ state, selected, selectRequest, updateRequest, setModal, notify }) {
   const generate = (request, type) => {
     updateRequest(request.id, r => ({
       ...r,
@@ -431,12 +434,16 @@ function StaffView({ state, selected, selectRequest, updateRequest, notify }) {
 
   return (
     <section className="panel">
-      <div className="panel-title"><div><h2>รายการคำร้องนักศึกษาทั้งหมด</h2><p>ตรวจสอบคำร้องและสร้างหนังสือราชการอัตโนมัติ</p></div></div>
-      <div className="table-wrap"><table><thead><tr><th>รหัส</th><th>นักศึกษา</th><th>บริษัท</th><th>สถานะ</th><th>การดำเนินการ</th></tr></thead><tbody>
+      <div className="panel-title"><div><h2>รายการคำร้องนักศึกษาทั้งหมด</h2><p>ตรวจคำร้อง สร้างหนังสือ และบันทึกผลหลังตรวจเล่มฉบับกระดาษที่นักศึกษานำส่ง</p></div></div>
+      <div className="table-wrap"><table><thead><tr><th>รหัส</th><th>นักศึกษา</th><th>บริษัท</th><th>สถานะฝึกงาน</th><th>ผลตรวจเล่ม</th><th>การดำเนินการ</th></tr></thead><tbody>
         {state.requests.map(r => (
           <tr key={r.id} className={r.id === selected.id ? 'selected-row' : ''}>
             <td>{r.id}</td><td><button className="link" onClick={() => selectRequest(r.id)}>{r.studentName}</button></td><td>{r.companyName}</td><td><span className="badge">{statuses[r.status].label}</span></td>
-            <td>{r.status === 'draft_submitted' ? <button onClick={() => generate(r, 'request')}>สร้างหนังสือขออนุเคราะห์</button> : r.status === 'company_accepted' ? <button onClick={() => generate(r, 'referral')}>ออกหนังสือส่งตัว</button> : r.status === 'visit_pending_doc' ? <button onClick={() => generate(r, 'visit')}>ออกหนังสือเข้านิเทศ</button> : <span className="muted">ไม่มีงานค้าง</span>}</td>
+            <td>{r.bookAssessment ? <span className={`review-result ${r.bookAssessment.result}`}>{r.bookAssessment.result === 'approved' ? 'ผ่าน' : 'ต้องแก้ไข'}</span> : <span className="muted">ยังไม่ตรวจ</span>}</td>
+            <td><div className="staff-actions">
+              {r.status === 'draft_submitted' ? <button onClick={() => generate(r, 'request')}>สร้างหนังสือขออนุเคราะห์</button> : r.status === 'company_accepted' ? <button onClick={() => generate(r, 'referral')}>ออกหนังสือส่งตัว</button> : r.status === 'visit_pending_doc' ? <button onClick={() => generate(r, 'visit')}>ออกหนังสือเข้านิเทศ</button> : null}
+              <button onClick={() => setModal({ type: 'book-review', requestId: r.id })}>{r.bookAssessment ? 'แก้ไขผลตรวจเล่ม' : 'บันทึกผลตรวจเล่ม'}</button>
+            </div></td>
           </tr>
         ))}
       </tbody></table></div>
