@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบริหารจัดการและยื่นคำร้องขอฝึกงานออนไลน์ (Paperless Internship System)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun (สำหรับเอกสารราชการ) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        sarabun: ['Sarabun', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; }
+        .doc-paper { font-family: 'Sarabun', serif; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        @keyframes slideIn { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-in { animation: slideIn 0.25s ease-out forwards; }
+        .signature-font { font-family: 'Sarabun', cursive; font-style: italic; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+                <!-- Brand -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center shadow-md">
+                            <i class="fa-solid fa-graduation-cap text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">ระบบฝึกงานออนไลน์ (Paperless)</h1>
+                            <p class="text-xs text-slate-500">ลด 16 ขั้นตอนกระดาษ สู่ 5 Phases ดิจิทัล</p>
+                        </div>
+                    </div>
+                    <!-- Mobile Reset Button -->
+                    <button onclick="confirmResetData()" class="lg:hidden text-xs px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>รีเซ็ต
+                    </button>
+                </div>
+
+                <!-- Role Switcher & Actions -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full">
+                        <span class="text-[11px] font-medium text-slate-500 px-2 hidden sm:inline"><i class="fa-solid fa-user-gear mr-1"></i>บทบาท:</span>
+                        <button onclick="switchRole('student')" id="role-btn-student" class="role-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-graduate"></i> นักศึกษา
+                        </button>
+                        <button onclick="switchRole('staff')" id="role-btn-staff" class="role-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-tie"></i> เจ้าหน้าที่ภาค
+                        </button>
+                        <button onclick="switchRole('head')" id="role-btn-head" class="role-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5">
+                            <i class="fa-solid fa-signature"></i> หัวหน้าภาค
+                        </button>
+                        <button onclick="switchRole('advisor')" id="role-btn-advisor" class="role-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user"></i> อาจารย์นิเทศก์
+                        </button>
+                    </div>
+
+                    <button onclick="openCompanyPortal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-building"></i>
+                        <span>Company Portal</span>
+                    </button>
+
+                    <button onclick="confirmResetData()" title="รีเซ็ตข้อมูลตัวอย่าง" class="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>รีเซ็ตข้อมูล</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Role Banner & KPIs -->
+        <section id="dashboard-header" class="space-y-4">
+            <!-- Rendered by JS -->
+        </section>
+
+        <!-- 5-Phase Digital Workflow Tracker -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                    <h2 class="text-base font-semibold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-indigo-600"></i>
+                        สถานะกระบวนการดิจิทัล (16 ขั้นตอนเดิม → 5 Phases)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">คลิกที่การ์ดนักศึกษาด้านล่างเพื่อดูความคืบหน้าแบบละเอียด (ตัวอย่างนี้แสดงความคืบหน้าของรายการที่เลือก)</p>
+                </div>
+                <div id="tracker-student-badge" class="text-xs font-medium bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full border border-indigo-100 self-start sm:self-auto">
+                    กำลังแสดง: -
+                </div>
+            </div>
+            <div id="workflow-stepper" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <!-- Rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Dynamic Role Workspace -->
+        <section id="role-workspace" class="space-y-6">
+            <!-- Rendered by JS depending on activeRole -->
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <p>© 2026 ระบบบริหารจัดการและยื่นคำร้องขอฝึกงานออนไลน์ (Paperless Internship Management System)</p>
+            <p class="flex items-center gap-1.5"><i class="fa-solid fa-leaf text-emerald-500"></i> ลดการใช้กระดาษได้เฉลี่ย 8-12 แผ่นต่อนักศึกษา 1 คน</p>
+        </div>
+    </footer>
+
+    <!-- Modal Container (for Document Preview, E-Signature, Company Portal, Forms) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div id="modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-slide-in">
+            <!-- Injected by JS -->
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Application Logic -->
+    <script>
+        // ============================================================
+        // 1. STATE & MOCK DATA (End-to-End 16 Steps -> 5 Phases)
+        // ============================================================
+        const STORAGE_KEY = 'paperless_internship_v1';
+
+        const PHASES_INFO = [
+            { id: 1, title: 'Phase 1', name: 'ยื่นคำร้อง & ขอความอนุเคราะห์', steps: 'ขั้นตอนเดิม 1–5', icon: 'fa-file-signature' },
+            { id: 2, title: 'Phase 2', name: 'ตอบรับ & ออกหนังสือส่งตัว', steps: 'ขั้นตอนเดิม 6–10', icon: 'fa-paper-plane' },
+            { id: 3, title: 'Phase 3', name: 'อาจารย์นิเทศก์ & นัดหมาย', steps: 'ขั้นตอนเดิม 11–13', icon: 'fa-calendar-check' },
+            { id: 4, title: 'Phase 4', name: 'การนิเทศ & ประเมินผล', steps: 'ขั้นตอนเดิม 14–15', icon: 'fa-clipboard-check' },
+            { id: 5, title: 'Phase 5', name: 'สรุปผล & ส่งรายงาน', steps: 'ขั้นตอนเดิม 16', icon: 'fa-award' }
+        ];
+
+        const STATUS_MAP = {
+            'draft_submitted':     { label: 'รอเจ้าหน้าที่ตรวจคำร้อง', phase: 1, step: 2, color: 'bg-amber-100 text-amber-800 border-amber-200' },
+            'req_pending_sign':    { label: 'รอหัวหน้าภาคลงนาม (ขอความอนุเคราะห์)', phase: 1, step: 4, color: 'bg-blue-100 text-blue-800 border-blue-200' },
+            'req_signed':          { label: 'รอการตอบรับจากบริษัท', phase: 2, step: 5, color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+            'company_accepted':    { label: 'บริษัทตอบรับแล้ว รอออกหนังสือส่งตัว', phase: 2, step: 7, color: 'bg-purple-100 text-purple-800 border-purple-200' },
+            'ref_pending_sign':    { label: 'รอหัวหน้าภาคลงนาม (หนังสือส่งตัว)', phase: 2, step: 9, color: 'bg-blue-100 text-blue-800 border-blue-200' },
+            'ref_signed':          { label: 'กำลังฝึกงาน / รออาจารย์เลือกนิเทศ', phase: 3, step: 11, color: 'bg-teal-100 text-teal-800 border-teal-200' },
+            'advisor_assigned':    { label: 'เลือกอาจารย์แล้ว รอนัดหมายนิเทศ', phase: 3, step: 12, color: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
+            'visit_pending_doc':   { label: 'นัดหมายแล้ว รอออกหนังสือเข้านิเทศ', phase: 3, step: 13, color: 'bg-sky-100 text-sky-800 border-sky-200' },
+            'visit_ready':         { label: 'พร้อมเข้านิเทศและประเมินผล', phase: 4, step: 14, color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+            'evaluated':           { label: 'ประเมินครบแล้ว รอนักศึกษาส่งรายงาน', phase: 5, step: 15, color: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+            'completed':           { label: 'เสร็จสิ้นกระบวนการฝึกงาน', phase: 5, step: 16, color: 'bg-emerald-600 text-white border-emerald-600' }
+        };
+
+        function getInitialData() {
+            return {
+                activeRole: 'student',
+                selectedRequestId: 'REQ-2026-001',
+                requests: [
+                    {
+                        id: 'REQ-2026-001',
+                        studentId: '65010101',
+                        studentName: 'นายธนกร วัฒนากูล',
+                        major: 'วิศวกรรมซอฟต์แวร์',
+                        year: 4,
+                        companyName: 'บริษัท เทคอินโนเวชั่น จำกัด (มหาชน)',
+                        companyAddress: '99 อาคารสาทรสแควร์ แขวงสีลม เขตบางรัก กรุงเทพฯ 10500',
+                        hrContact: 'คุณนภัสสร (HR Manager)',
+                        position: 'Frontend Developer Intern',
+                        startDate: '2026-05-01',
+                        endDate: '2026-07-31',
+                        status: 'req_pending_sign',
+                        docs: {
+                            requestLetter: { docNo: 'อว 0603/ว.101', created: true, signed: false, signedAt: null, signedBy: null },
+                            referralLetter: { docNo: 'อว 0603/ว.205', created: false, signed: false, signedAt: null, signedBy: null },
+                            visitLetter: { docNo: 'อว 0603/ว.312', created: false, signed: false, signedAt: null, signedBy: null }
+                        },
+                        companyAcceptanceFile: null,
+                        advisorName: null,
+                        visitSchedule: null,
+                        advisorEval: null,
+                        companyEval: null,
+                        logbooks: [
+                            { id: 1, date: '2026-05-04', title: 'ปฐมนิเทศและตั้งค่าสภาพแวดล้อม', detail: 'รับทราบนโยบายบริษัท ติดตั้ง Git, Node.js และศึกษาระบบ Design System ของทีม' }
+                        ],
+                        finalReport: null
+                    },
+                    {
+                        id: 'REQ-2026-002',
+                        studentId: '65010114',
+                        studentName: 'นางสาวพิมพ์ชนก สุขสวัสดิ์',
+                        major: 'วิทยาการข้อมูล',
+                        year: 4,
+                        companyName: 'บริษัท ดาต้าวิชชั่น โซลูชั่น จำกัด',
+                        companyAddress: '123 อาคารเอไอเอ แคปปิตอล เซ็นเตอร์ รัชดาภิเษก กรุงเทพฯ 10400',
+                        hrContact: 'คุณกิตติศักดิ์ (Lead Recruiter)',
+                        position: 'Data Analyst Intern',
+                        startDate: '2026-05-01',
+                        endDate: '2026-07-31',
+                        status: 'ref_signed',
+                        docs: {
+                            requestLetter: { docNo: 'อว 0603/ว.098', created: true, signed: true, signedAt: '2026-03-10 10:15', signedBy: 'รศ.ดร.สมชาย ใจดี' },
+                            referralLetter: { docNo: 'อว 0603/ว.188', created: true, signed: true, signedAt: '2026-03-25 14:30', signedBy: 'รศ.ดร.สมชาย ใจดี' },
+                            visitLetter: { docNo: 'อว 0603/ว.301', created: false, signed: false, signedAt: null, signedBy: null }
+                        },
+                        companyAcceptanceFile: 'acceptance_65010114.pdf',
+                        advisorName: null,
+                        visitSchedule: null,
+                        advisorEval: null,
+                        companyEval: null,
+                        logbooks: [
+                            { id: 1, date: '2026-05-02', title: 'ทำความเข้าใจฐานข้อมูลลูกค้า', detail: 'ศึกษา Schema ฐานข้อมูลและเขียน SQL Query เบื้องต้นเพื่อทำรายงานยอดขายรายวัน' }
+                        ],
+                        finalReport: null
+                    },
+                    {
+                        id: 'REQ-2026-003',
+                        studentId: '65010129',
+                        studentName: 'นายภาคิน รัตนโชติ',
+                        major: 'วิศวกรรมซอฟต์แวร์',
+                        year: 4,
+                        companyName: 'บริษัท คลาวด์เนทีฟ สตูดิโอ จำกัด',
+                        companyAddress: '88 อาคารทรู ดิจิทัล พาร์ค สุขุมวิท 101 กรุงเทพฯ 10260',
+                        hrContact: 'คุณชลธิชา (People Ops)',
+                        position: 'Backend Engineer Intern',
+                        startDate: '2026-05-01',
+                        endDate: '2026-07-31',
+                        status: 'visit_ready',
+                        docs: {
+                            requestLetter: { docNo: 'อว 0603/ว.082', created: true, signed: true, signedAt: '2026-03-01 09:20', signedBy: 'รศ.ดร.สมชาย ใจดี' },
+                            referralLetter: { docNo: 'อว 0603/ว.150', created: true, signed: true, signedAt: '2026-03-18 11:05', signedBy: 'รศ.ดร.สมชาย ใจดี' },
+                            visitLetter: { docNo: 'อว 0603/ว.290', created: true, signed: true, signedAt: '2026-04-20 15:40', signedBy: 'รศ.ดร.สมชาย ใจดี' }
+                        },
+                        companyAcceptanceFile: 'acceptance_65010129.pdf',
+                        advisorName: 'ผศ.ดร.วิภาดา แสงสว่าง',
+                        visitSchedule: { mode: 'online', date: '2026-06-15', time: '13:30', linkOrLocation: 'https://meet.google.com/abc-defg-hij' },
+                        advisorEval: null,
+                        companyEval: null,
+                        logbooks: [
+                            { id: 1, date: '2026-05-05', title: 'พัฒนา REST API ด้วย Go', detail: 'สร้าง Endpoint สำหรับระบบ Authentication และเขียน Unit Test' },
+                            { id: 2, date: '2026-05-12', title: 'ปรับแต่ง Database Indexing', detail: 'ช่วยลดเวลา Query จาก 1.2s เหลือ 180ms' }
+                        ],
+                        finalReport: null
+                    }
+                ]
+            };
+        }
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {
+                console.error('Failed to load state', e);
+            }
+            return getInitialData();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Failed to save state', e);
+            }
+        }
+
+        function confirmResetData() {
+            openModal(`
+                <div class="p-6 text-center space-y-4">
+                    <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-2xl">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">รีเซ็ตข้อมูลตัวอย่างทั้งหมด?</h3>
+                        <p class="text-sm text-slate-500 mt-1">ข้อมูลที่คุณทดสอบกดไว้ทั้งหมดจะถูกคืนค่าเริ่มต้น เพื่อเริ่มทดลองกระบวนการใหม่อีกครั้ง</p>
+                    </div>
+                    <div class="flex items-center justify-center gap-3 pt-2">
+                        <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">ยกเลิก</button>
+                        <button onclick="resetData()" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 shadow-sm">ยืนยันรีเซ็ต</button>
+                    </div>
+                </div>
+            `, 'max-w-md');
+        }
+
+        function resetData() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = getInitialData();
+            closeModal();
+            renderApp();
+            showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว', 'info');
+        }
+
+        // ============================================================
+        // 2. HELPERS & UI UTILITIES
+        // ============================================================
+        function getSelectedReq() {
+            let req = appState.requests.find(r => r.id === appState.selectedRequestId);
+            if (!req && appState.requests.length > 0) {
+                req = appState.requests[0];
+                appState.selectedRequestId = req.id;
+            }
+            return req;
+        }
+
+        function selectRequest(id) {
+            appState.selectedRequestId = id;
+            saveState();
+            renderApp();
+        }
+
+        function switchRole(role) {
+            appState.activeRole = role;
+            saveState();
+            renderApp();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                info: 'bg-indigo-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                error: 'bg-rose-600 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark'
+            };
+            const el = document.createElement('div');
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium pointer-events-auto animate-slide-in`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(10px)';
+                el.style.transition = 'all 0.3s ease';
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        function openModal(html, maxWidthClass = 'max-w-3xl') {
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            content.className = `bg-white rounded-2xl shadow-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden animate-slide-in`;
+            content.innerHTML = html;
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        // Click outside modal to close
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-overlay') closeModal();
+        });
+
+        function nowDateTime() {
+            const d = new Date();
+            return d.toISOString().slice(0, 10) + ' ' + d.toTimeString().slice(0, 5);
+        }
+
+        // ============================================================
+        // 3. RENDER CORE LAYOUT
+        // ============================================================
+        function renderApp() {
+            // Update active role button styles
+            ['student', 'staff', 'head', 'advisor'].forEach(role => {
+                const btn = document.getElementById(`role-btn-${role}`);
+                if (!btn) return;
+                if (appState.activeRole === role) {
+                    btn.className = 'role-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'role-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5 text-slate-600 hover:bg-white hover:text-slate-900';
+                }
+            });
+
+            renderDashboardHeader();
+            renderWorkflowStepper();
+
+            const ws = document.getElementById('role-workspace');
+            if (appState.activeRole === 'student') ws.innerHTML = renderStudentView();
+            else if (appState.activeRole === 'staff') ws.innerHTML = renderStaffView();
+            else if (appState.activeRole === 'head') ws.innerHTML = renderHeadView();
+            else if (appState.activeRole === 'advisor') ws.innerHTML = renderAdvisorView();
+        }
+
+        function renderDashboardHeader() {
+            const reqs = appState.requests;
+            const total = reqs.length;
+            const pendingStaff = reqs.filter(r => ['draft_submitted', 'company_accepted', 'visit_pending_doc'].includes(r.status)).length;
+            const pendingSign = reqs.filter(r => ['req_pending_sign', 'ref_pending_sign'].includes(r.status)).length;
+            const needAdvisor = reqs.filter(r => ['ref_signed', 'advisor_assigned', 'visit_ready'].includes(r.status) && !r.advisorEval).length;
+            const completed = reqs.filter(r => r.status === 'completed').length;
+
+            const roleTitles = {
+                student: { title: 'พื้นที่ทำงานนักศึกษา (Student Dashboard)', desc: 'ยื่นคำร้องออนไลน์ ดาวน์โหลดเอกสารดิจิทัล อัปโหลดแบบตอบรับ และบันทึก E-Logbook', badge: 'นายธนกร วัฒนากูล (รหัส 65010101)' },
+                staff: { title: 'พื้นที่ทำงานเจ้าหน้าที่ภาควิชา (Department Staff)', desc: 'ตรวจสอบคำร้อง สร้างหนังสือราชการอัตโนมัติ (Auto-draft) และติดตามสถานะทั้งรุ่น', badge: 'คุณศิริพร ประสานงาน' },
+                head: { title: 'พื้นที่ทำงานหัวหน้าภาควิชา (Head of Department)', desc: 'ตรวจสอบความถูกต้องและลงนามดิจิทัล (E-Signature) เอกสารสำคัญได้ทันที', badge: 'รศ.ดร.สมชาย ใจดี' },
+                advisor: { title: 'พื้นที่ทำงานอาจารย์นิเทศก์ (Advisor Dashboard)', desc: 'เลือกบริษัทที่ต้องการนิเทศ นัดหมาย Online/Onsite และประเมินนักศึกษาแบบ Rubric', badge: 'ผศ.ดร.วิภาดา แสงสว่าง' }
+            };
+
+            const info = roleTitles[appState.activeRole];
+            document.getElementById('dashboard-header').innerHTML = `
+                <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs bg-white/15 px-3 py-1 rounded-full font-medium mb-2">
+                            <i class="fa-solid fa-circle-user"></i> ผู้ใช้งานปัจจุบัน: ${info.badge}
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-bold">${info.title}</h2>
+                        <p class="text-indigo-100 text-xs sm:text-sm mt-1">${info.desc}</p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-3 text-center border border-white/15">
+                            <div class="text-2xl font-bold">${total}</div>
+                            <div class="text-[11px] text-indigo-100">คำร้องทั้งหมด</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-3 text-center border border-white/15">
+                            <div class="text-2xl font-bold text-amber-300">${pendingStaff}</div>
+                            <div class="text-[11px] text-indigo-100">รอเจ้าหน้าที่</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-3 text-center border border-white/15">
+                            <div class="text-2xl font-bold text-sky-200">${pendingSign}</div>
+                            <div class="text-[11px] text-indigo-100">รอลงนาม</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-3 text-center border border-white/15">
+                            <div class="text-2xl font-bold text-emerald-300">${completed}</div>
+                            <div class="text-[11px] text-indigo-100">เสร็จสิ้น</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderWorkflowStepper() {
+            const req = getSelectedReq();
+            const badge = document.getElementById('tracker-student-badge');
+            if (!req) {
+                badge.textContent = 'ยังไม่มีคำร้อง';
+                return;
+            }
+            const statusObj = STATUS_MAP[req.status];
+            badge.innerHTML = `<i class="fa-solid fa-user mr-1"></i> ${req.studentName} (${req.id}) — ขั้นตอนที่ ${statusObj.step}/16`;
+
+            const currentPhase = req.status === 'completed' ? 6 : statusObj.phase;
+            const html = PHASES_INFO.map(p => {
+                const isDone = p.id < currentPhase;
+                const isActive = p.id === currentPhase;
+                let cardCls = 'border-slate-200 bg-slate-50 text-slate-500';
+                let iconCls = 'bg-slate-200 text-slate-500';
+                let badgeText = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">รอดำเนินการ</span>';
+
+                if (isDone) {
+                    cardCls = 'border-emerald-200 bg-emerald-50 text-emerald-900';
+                    iconCls = 'bg-emerald-600 text-white';
+                    badgeText = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-800"><i class="fa-solid fa-check mr-0.5"></i> สำเร็จ</span>';
+                } else if (isActive) {
+                    cardCls = 'border-indigo-400 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-500/20';
+                    iconCls = 'bg-indigo-600 text-white';
+                    badgeText = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white">กำลังดำเนินการ</span>';
+                }
+
+                return `
+                    <div class="rounded-xl border p-3.5 transition ${cardCls}">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm ${iconCls}">
+                                <i class="fa-solid ${isDone ? 'fa-check' : p.icon}"></i>
+                            </div>
+                            ${badgeText}
+                        </div>
+                        <div class="text-[11px] font-semibold opacity-75">${p.title} • ${p.steps}</div>
+                        <div class="text-xs sm:text-sm font-bold leading-snug mt-0.5">${p.name}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('workflow-stepper').innerHTML = html;
+        }
+
+        // ============================================================
+        // 4. ROLE VIEWS
+        // ============================================================
+
+        // ---------- 4.1 STUDENT VIEW ----------
+        function renderStudentView() {
+            const req = getSelectedReq();
+            const statusObj = req ? STATUS_MAP[req.status] : null;
+            const studentTabs = appState.requests.map(r => `
+                <button onclick="selectRequest('${r.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${r.id === appState.selectedRequestId ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                    ${r.studentName} (${r.id})
+                </button>
+            `).join('');
+
+            return `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-medium text-slate-500">เลือกดูคำร้องตัวอย่าง:</span>
+                        ${studentTabs}
+                    </div>
+                    <button onclick="openNewRequestModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> ยื่นคำร้องขอฝึกงานใหม่
+                    </button>
+                </div>
+
+                ${req ? `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left: Internship Info & Actions -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+                                <div>
+                                    <div class="text-xs text-slate-500">รหัสคำร้อง: ${req.id}</div>
+                                    <h3 class="text-lg font-bold text-slate-900 mt-0.5">${req.companyName}</h3>
+                                    <p class="text-sm text-indigo-600 font-medium">${req.position}</p>
+                                </div>
+                                <span class="text-xs font-semibold px-3 py-1.5 rounded-full border ${statusObj.color}">${statusObj.label}</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                <div><span class="text-slate-500 text-xs block">ชื่อ-สกุล / รหัสนักศึกษา</span><span class="font-medium">${req.studentName} (${req.studentId})</span></div>
+                                <div><span class="text-slate-500 text-xs block">สาขาวิชา</span><span class="font-medium">${req.major} ชั้นปีที่ ${req.year}</span></div>
+                                <div><span class="text-slate-500 text-xs block">ช่วงเวลาฝึกงาน</span><span class="font-medium">${req.startDate} ถึง ${req.endDate}</span></div>
+                                <div><span class="text-slate-500 text-xs block">อาจารย์นิเทศก์</span><span class="font-medium">${req.advisorName || 'ยังไม่ถูกจัดสรร'}</span></div>
+                            </div>
+
+                            ${req.visitSchedule ? `
+                                <div class="mt-4 p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sm flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-xs font-semibold text-sky-700"><i class="fa-solid fa-calendar-day mr-1"></i> กำหนดการเข้านิเทศ (${req.visitSchedule.mode === 'online' ? 'Online' : 'Onsite'})</div>
+                                        <div class="font-medium text-slate-800 mt-0.5">วันที่ ${req.visitSchedule.date} เวลา ${req.visitSchedule.time} น. — ${req.visitSchedule.linkOrLocation}</div>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <!-- Student Action Buttons -->
+                            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2.5">
+                                <button onclick="previewDoc('${req.id}', 'requestLetter')" ${!req.docs.requestLetter.created ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border flex items-center gap-2 transition ${req.docs.requestLetter.signed ? 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100' : 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed'}">
+                                    <i class="fa-solid fa-file-pdf"></i> หนังสือขอความอนุเคราะห์ ${req.docs.requestLetter.signed ? '(ลงนามแล้ว)' : '(รอลงนาม)'}
+                                </button>
+
+                                <button onclick="previewDoc('${req.id}', 'referralLetter')" ${!req.docs.referralLetter.created ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border flex items-center gap-2 transition ${req.docs.referralLetter.signed ? 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100' : 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed'}">
+                                    <i class="fa-solid fa-file-pdf"></i> หนังสือส่งตัว ${req.docs.referralLetter.signed ? '(ลงนามแล้ว)' : '(ยังไม่ออก)'}
+                                </button>
+
+                                ${req.status === 'req_signed' ? `
+                                    <button onclick="openUploadAcceptanceModal('${req.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm flex items-center gap-2">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> อัปโหลดแบบตอบรับจากบริษัท
+                                    </button>
+                                ` : ''}
+
+                                ${req.status === 'evaluated' ? `
+                                    <button onclick="openFinalReportModal('${req.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm flex items-center gap-2">
+                                        <i class="fa-solid fa-flag-checkered"></i> ส่งรายงานสรุปการฝึกงาน (ขั้นตอน 16)
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <!-- E-Logbook Section -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-book-open text-indigo-600 mr-2"></i>สมุดบันทึกการฝึกงานออนไลน์ (E-Logbook)</h3>
+                                    <p class="text-xs text-slate-500">แทนเล่มบันทึกกระดาษ บันทึกได้ทุกที่ทุกเวลา</p>
+                                </div>
+                                <button onclick="openLogbookModal('${req.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100">
+                                    <i class="fa-solid fa-pen-to-square mr-1"></i> เพิ่มบันทึก
+                                </button>
+                            </div>
+                            <div class="space-y-3">
+                                ${req.logbooks.length === 0 ? `<div class="text-center py-6 text-sm text-slate-400">ยังไม่มีรายการบันทึก</div>` : req.logbooks.map(l => `
+                                    <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50">
+                                        <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                                            <span class="font-semibold text-indigo-600"><i class="fa-regular fa-calendar mr-1"></i>${l.date}</span>
+                                        </div>
+                                        <div class="font-semibold text-sm text-slate-900">${l.title}</div>
+                                        <p class="text-xs text-slate-600 mt-1">${l.detail}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Evaluation & Summary Card -->
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <h3 class="text-base font-bold text-slate-900 mb-3"><i class="fa-solid fa-chart-simple text-indigo-600 mr-2"></i>สถานะการประเมินผล</h3>
+                            <div class="space-y-3 text-sm">
+                                <div class="p-3 rounded-xl border ${req.advisorEval ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+                                    <div class="text-xs font-semibold text-slate-500">1. ประเมินโดยอาจารย์นิเทศก์</div>
+                                    ${req.advisorEval ? `<div class="text-emerald-700 font-bold mt-1">คะแนนรวม: ${req.advisorEval.score}/100</div><div class="text-xs text-slate-600 mt-0.5">"${req.advisorEval.comment}"</div>` : `<div class="text-slate-400 text-xs mt-1">รอการนิเทศและประเมิน</div>`}
+                                </div>
+                                <div class="p-3 rounded-xl border ${req.companyEval ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+                                    <div class="text-xs font-semibold text-slate-500">2. ประเมินโดยสถานประกอบการ</div>
+                                    ${req.companyEval ? `<div class="text-emerald-700 font-bold mt-1">คะแนนรวม: ${req.companyEval.score}/100</div><div class="text-xs text-slate-600 mt-0.5">"${req.companyEval.comment}"</div>` : `<div class="text-slate-400 text-xs mt-1">รอบริษัทประเมินผ่าน Magic Link</div>`}
+                                </div>
+                                <div class="p-3 rounded-xl border ${req.finalReport ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+                                    <div class="text-xs font-semibold text-slate-500">3. รายงานสรุปการฝึกงาน</div>
+                                    ${req.finalReport ? `<div class="text-emerald-700 font-bold mt-1"><i class="fa-solid fa-file-check mr-1"></i>ส่งแล้ว: ${req.finalReport.title}</div>` : `<div class="text-slate-400 text-xs mt-1">ยังไม่ได้ส่งรายงานสรุป</div>`}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-indigo-50 rounded-2xl border border-indigo-100 p-5 text-sm">
+                            <div class="font-bold text-indigo-900 mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i>เคล็ดลับการใช้งาน</div>
+                            <p class="text-xs text-indigo-800/80 leading-relaxed">
+                                คุณสามารถกดสลับบทบาทด้านบนเป็น <strong>เจ้าหน้าที่ภาค → หัวหน้าภาค → อาจารย์นิเทศก์</strong> หรือกดปุ่ม <strong>Company Portal</strong> สีเขียว เพื่อทดลองดำเนินเรื่องของนักศึกษาคนนี้จนจบครบทั้ง 16 ขั้นตอนได้ทันที
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        // ---------- 4.2 DEPARTMENT STAFF VIEW ----------
+        function renderStaffView() {
+            const rows = appState.requests.map(r => {
+                const st = STATUS_MAP[r.status];
+                let actionBtn = `<span class="text-xs text-slate-400">ไม่มีงานค้าง</span>`;
+                if (r.status === 'draft_submitted') {
+                    actionBtn = `<button onclick="staffGenerateReqLetter('${r.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700">สร้างหนังสือขอความอนุเคราะห์</button>`;
+                } else if (r.status === 'company_accepted') {
+                    actionBtn = `<button onclick="staffGenerateRefLetter('${r.id}')" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-medium hover:bg-purple-700">ออกหนังสือส่งตัว</button>`;
+                } else if (r.status === 'visit_pending_doc') {
+                    actionBtn = `<button onclick="staffGenerateVisitLetter('${r.id}')" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-medium hover:bg-sky-700">ออกหนังสือเข้านิเทศ</button>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50 transition ${r.id === appState.selectedRequestId ? 'bg-indigo-50/40' : ''}">
+                        <td class="px-4 py-3 text-xs font-mono font-semibold text-slate-700">${r.id}</td>
+                        <td class="px-4 py-3">
+                            <button onclick="selectRequest('${r.id}')" class="text-left group">
+                                <div class="text-sm font-semibold text-slate-900 group-hover:text-indigo-600">${r.studentName}</div>
+                                <div class="text-xs text-slate-500">${r.studentId} • ${r.major}</div>
+                            </button>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="text-sm text-slate-800">${r.companyName}</div>
+                            <div class="text-xs text-slate-500">${r.position}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full border ${st.color}">${st.label}</span>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            ${actionBtn}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">รายการคำร้องนักศึกษาทั้งหมด</h3>
+                            <p class="text-xs text-slate-500">ตรวจสอบข้อมูลและกดสร้างหนังสือราชการอัตโนมัติ (Auto-generate Draft) ส่งให้หัวหน้าภาควิชาลงนาม</p>
+                        </div>
+                        <span class="text-xs font-medium bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full">ทั้งหมด ${appState.requests.length} รายการ</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">รหัส</th>
+                                    <th class="px-4 py-3">นักศึกษา</th>
+                                    <th class="px-4 py-3">บริษัท / ตำแหน่ง</th>
+                                    <th class="px-4 py-3">สถานะปัจจุบัน</th>
+                                    <th class="px-4 py-3 text-right">การดำเนินการ</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${rows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ---------- 4.3 HEAD OF DEPARTMENT VIEW ----------
+        function renderHeadView() {
+            const pendingDocs = appState.requests.filter(r => ['req_pending_sign', 'ref_pending_sign'].includes(r.status));
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-file-signature text-indigo-600 mr-2"></i>เอกสารรอพิจารณาลงนามดิจิทัล (E-Signature)</h3>
+                        <p class="text-xs text-slate-500">ไม่ต้องรอแฟ้มกระดาษเสนอเซ็น สามารถตรวจสอบตัวอย่างเอกสารและกดลงนามได้ทันที</p>
+                    </div>
+                    ${pendingDocs.length === 0 ? `
+                        <div class="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                            <i class="fa-solid fa-circle-check text-4xl text-emerald-500 mb-2"></i>
+                            <div class="font-semibold text-slate-700">ไม่มีเอกสารค้างรอลงนามในขณะนี้</div>
+                            <p class="text-xs text-slate-500 mt-1">ยอดเยี่ยม! เอกสารทั้งหมดได้รับการลงนามครบถ้วนแล้ว</p>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${pendingDocs.map(r => {
+                                const docType = r.status === 'req_pending_sign' ? 'requestLetter' : 'referralLetter';
+                                const docTitle = docType === 'requestLetter' ? 'หนังสือขอความอนุเคราะห์รับนักศึกษาฝึกงาน' : 'หนังสือส่งตัวนักศึกษาเข้ารับการฝึกงาน';
+                                const docNo = r.docs[docType].docNo;
+                                return `
+                                    <div class="rounded-xl border border-slate-200 p-4 hover:border-indigo-300 transition flex flex-col justify-between gap-4 bg-white">
+                                        <div>
+                                            <div class="flex items-center justify-between gap-2 mb-2">
+                                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">${docNo}</span>
+                                                <span class="text-xs text-slate-400">${r.id}</span>
+                                            </div>
+                                            <div class="font-bold text-slate-900">${docTitle}</div>
+                                            <div class="text-sm text-slate-600 mt-1">นักศึกษา: <span class="font-medium text-slate-800">${r.studentName}</span></div>
+                                            <div class="text-xs text-slate-500 mt-0.5">บริษัท: ${r.companyName}</div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button onclick="previewDoc('${r.id}', '${docType}', true)" class="flex-1 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm flex items-center justify-center gap-2">
+                                                <i class="fa-solid fa-signature"></i> ตรวจเอกสาร & ลงนามดิจิทัล
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // ---------- 4.4 ADVISOR VIEW ----------
+        function renderAdvisorView() {
+            const items = appState.requests.filter(r => ['ref_signed', 'advisor_assigned', 'visit_pending_doc', 'visit_ready', 'evaluated', 'completed'].includes(r.status));
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-chalkboard-user text-indigo-600 mr-2"></i>รายชื่อบริษัทและนักศึกษาสำหรับอาจารย์นิเทศก์</h3>
+                        <p class="text-xs text-slate-500">เลือกบริษัทที่ต้องการเป็นที่ปรึกษา นัดหมายการเข้านิเทศ (Online/Onsite) และกรอกแบบประเมิน Rubric</p>
+                    </div>
+                    ${items.length === 0 ? `
+                        <div class="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-300 text-sm text-slate-500">
+                            ยังไม่มีนักศึกษาที่พร้อมรับการนิเทศ (ต้องผ่านขั้นตอนออกหนังสือส่งตัวก่อน)
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${items.map(r => `
+                                <div class="rounded-xl border border-slate-200 p-4 space-y-3 bg-white hover:border-indigo-300 transition">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-900">${r.companyName}</div>
+                                            <div class="text-xs text-indigo-600 font-medium">${r.studentName} (${r.studentId})</div>
+                                        </div>
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full border ${STATUS_MAP[r.status].color}">${STATUS_MAP[r.status].label}</span>
+                                    </div>
+                                    <div class="text-xs text-slate-500">
+                                        <i class="fa-solid fa-user-tie mr-1"></i> อาจารย์นิเทศก์: <span class="font-medium text-slate-700">${r.advisorName || 'ยังไม่มีอาจารย์เลือก'}</span>
+                                    </div>
+                                    ${r.visitSchedule ? `
+                                        <div class="text-xs bg-sky-50 text-sky-800 p-2.5 rounded-lg border border-sky-100">
+                                            <i class="fa-solid fa-video mr-1"></i> นัดหมาย: ${r.visitSchedule.date} เวลา ${r.visitSchedule.time} (${r.visitSchedule.mode.toUpperCase()})
+                                        </div>
+                                    ` : ''}
+                                    <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                                        ${r.status === 'ref_signed' ? `
+                                            <button onclick="advisorClaim('${r.id}')" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-medium hover:bg-teal-700 flex items-center gap-1.5">
+                                                <i class="fa-solid fa-hand-pointer"></i> เลือกเป็นที่ปรึกษา/นิเทศ
+                                            </button>
+                                        ` : ''}
+                                        ${r.status === 'advisor_assigned' ? `
+                                            <button onclick="openScheduleModal('${r.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 flex items-center gap-1.5">
+                                                <i class="fa-solid fa-calendar-plus"></i> นัดหมายวันเข้านิเทศ
+                                            </button>
+                                        ` : ''}
+                                        ${r.status === 'visit_ready' && !r.advisorEval ? `
+                                            <button onclick="openAdvisorEvalModal('${r.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 flex items-center gap-1.5">
+                                                <i class="fa-solid fa-clipboard-check"></i> กรอกแบบประเมินการนิเทศ
+                                            </button>
+                                        ` : ''}
+                                        ${r.advisorEval ? `<span class="text-xs font-semibold text-emerald-700 py-1.5"><i class="fa-solid fa-check-double mr-1"></i>ประเมินแล้ว (${r.advisorEval.score}/100)</span>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 5. WORKFLOW ACTIONS & MODALS
+        // ============================================================
+
+        // New Request Modal (Student)
+        function openNewRequestModal() {
+            openModal(`
+                <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-file-pen text-indigo-600 mr-2"></i>ยื่นคำร้องขอฝึกงานออนไลน์</h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+                <form onsubmit="submitNewRequest(event)" class="p-5 space-y-4 overflow-y-auto custom-scrollbar">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุลนักศึกษา *</label>
+                            <input required id="nr-name" type="text" value="นางสาวกัญญาณัฐ ใจมั่น" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสนักศึกษา *</label>
+                            <input required id="nr-id" type="text" value="65010199" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อบริษัท / สถานประกอบการ *</label>
+                        <input required id="nr-company" type="text" value="บริษัท เน็กซ์เจ็น ดิจิทัล จำกัด" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ที่อยู่บริษัท</label>
+                        <input id="nr-address" type="text" value="44 อาคารจีทาวเวอร์ พระราม 9 ห้วยขวาง กรุงเทพฯ 10310" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่งที่ขอฝึก *</label>
+                            <input required id="nr-pos" type="text" value="UX/UI Designer Intern" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">วันเริ่มฝึกงาน *</label>
+                            <input required id="nr-start" type="date" value="2026-05-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">วันสิ้นสุด *</label>
+                            <input required id="nr-end" type="date" value="2026-07-31" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-600">ยกเลิก</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm">ส่งคำร้องเข้าระบบ</button>
+                    </div>
+                </form>
+            `, 'max-w-2xl');
+        }
+
+        function submitNewRequest(e) {
+            e.preventDefault();
+            const newId = 'REQ-2026-' + String(appState.requests.length + 1).padStart(3, '0');
+            const newReq = {
+                id: newId,
+                studentId: document.getElementById('nr-id').value.trim(),
+                studentName: document.getElementById('nr-name').value.trim(),
+                major: 'วิศวกรรมซอฟต์แวร์',
+                year: 4,
+                companyName: document.getElementById('nr-company').value.trim(),
+                companyAddress: document.getElementById('nr-address').value.trim(),
+                hrContact: 'ฝ่ายทรัพยากรบุคคล',
+                position: document.getElementById('nr-pos').value.trim(),
+                startDate: document.getElementById('nr-start').value,
+                endDate: document.getElementById('nr-end').value,
+                status: 'draft_submitted',
+                docs: {
+                    requestLetter: { docNo: 'อว 0603/ว.' + (400 + appState.requests.length), created: false, signed: false, signedAt: null, signedBy: null },
+                    referralLetter: { docNo: 'อว 0603/ว.' + (500 + appState.requests.length), created: false, signed: false, signedAt: null, signedBy: null },
+                    visitLetter: { docNo: 'อว 0603/ว.' + (600 + appState.requests.length), created: false, signed: false, signedAt: null, signedBy: null }
+                },
+                companyAcceptanceFile: null,
+                advisorName: null,
+                visitSchedule: null,
+                advisorEval: null,
+                companyEval: null,
+                logbooks: [],
+                finalReport: null
+            };
+            appState.requests.unshift(newReq);
+            appState.selectedRequestId = newId;
+            saveState();
+            closeModal();
+            renderApp();
+            showToast(`ยื่นคำร้อง ${newId} สำเร็จ! ส่งต่อให้เจ้าหน้าที่ภาควิชาแล้ว`);
+        }
+
+        // Staff Actions
+        function staffGenerateReqLetter(id) {
+            const r = appState.requests.find(x => x.id === id);
+            r.docs.requestLetter.created = true;
+            r.status = 'req_pending_sign';
+            saveState();
+            renderApp();
+            showToast(`สร้างหนังสือขอความอนุเคราะห์ (${r.docs.requestLetter.docNo}) และส่งให้หัวหน้าภาคลงนามแล้ว`);
+        }
+
+        function staffGenerateRefLetter(id) {
+            const r = appState.requests.find(x => x.id === id);
+            r.docs.referralLetter.created = true;
+            r.status = 'ref_pending_sign';
+            saveState();
+            renderApp();
+            showToast(`ออกหนังสือส่งตัว (${r.docs.referralLetter.docNo}) และส่งให้หัวหน้าภาคลงนามแล้ว`);
+        }
+
+        function staffGenerateVisitLetter(id) {
+            const r = appState.requests.find(x => x.id === id);
+            r.docs.visitLetter.created = true;
+            r.docs.visitLetter.signed = true;
+            r.docs.visitLetter.signedAt = nowDateTime();
+            r.docs.visitLetter.signedBy = 'รศ.ดร.สมชาย ใจดี';
+            r.status = 'visit_ready';
+            saveState();
+            renderApp();
+            showToast(`ออกหนังสือขอความอนุเคราะห์เข้านิเทศเรียบร้อยแล้ว`);
+        }
+
+        // Official Document Preview & E-Signature
+        function previewDoc(id, docType, allowSign = false) {
+            const r = appState.requests.find(x => x.id === id);
+            const doc = r.docs[docType];
+            const titles = {
+                requestLetter: 'เรื่อง ขอความอนุเคราะห์รับนักศึกษาเข้าฝึกงาน',
+                referralLetter: 'เรื่อง ส่งตัวนักศึกษาเข้ารับการฝึกงาน',
+                visitLetter: 'เรื่อง ขอความอนุเคราะห์เข้าตรวจเยี่ยมและนิเทศนักศึกษาฝึกงาน'
+            };
+
+            openModal(`
+                <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                    <div class="text-sm font-bold text-slate-800"><i class="fa-solid fa-file-pdf text-rose-500 mr-2"></i>ตัวอย่างเอกสารราชการ (${doc.docNo})</div>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+                <div class="p-6 overflow-y-auto bg-slate-100 flex justify-center custom-scrollbar">
+                    <div class="doc-paper bg-white w-full max-w-xl p-8 sm:p-10 rounded text-slate-900 text-sm leading-relaxed space-y-5">
+                        <div class="text-center">
+                            <div class="w-12 h-12 mx-auto mb-2 rounded-full border-2 border-slate-800 flex items-center justify-center font-bold text-xs">ตราครุฑ</div>
+                            <div class="font-bold text-base">คณะวิศวกรรมศาสตร์และเทคโนโลยี</div>
+                            <div class="text-xs text-slate-600">มหาวิทยาลัยเทคโนโลยีตัวอย่าง 123 ถนนพหลโยธิน กรุงเทพฯ 10900</div>
+                        </div>
+                        <div class="flex justify-between text-xs pt-2">
+                            <span>ที่ ${doc.docNo}</span>
+                            <span>วันที่ ${new Date().toLocaleDateString('th-TH', { year:'numeric', month:'long', day:'numeric' })}</span>
+                        </div>
+                        <div class="space-y-1">
+                            <div><strong>${titles[docType]}</strong></div>
+                            <div><strong>เรียน</strong> ผู้จัดการฝ่ายทรัพยากรบุคคล ${r.companyName}</div>
+                        </div>
+                        <p class="indent-10 text-justify">
+                            ด้วยภาควิชา${r.major} คณะวิศวกรรมศาสตร์และเทคโนโลยี มีความประสงค์ขอส่งนักศึกษาในระดับปริญญาตรี ชั้นปีที่ ${r.year} คือ
+                            <strong>${r.studentName}</strong> (รหัสนักศึกษา ${r.studentId}) เข้ารับการฝึกงานในตำแหน่ง <strong>${r.position}</strong>
+                            ระหว่างวันที่ ${r.startDate} ถึงวันที่ ${r.endDate} ณ สถานประกอบการของท่าน
+                        </p>
+                        <p class="indent-10 text-justify">
+                            จึงเรียนมาเพื่อโปรดพิจารณาให้ความอนุเคราะห์ และขอขอบพระคุณมา ณ โอกาสนี้
+                        </p>
+                        <div class="pt-6 flex justify-end">
+                            <div class="text-center w-64">
+                                <div>ขอแสดงความนับถือ</div>
+                                <div class="my-3 h-14 flex flex-col items-center justify-center border border-dashed ${doc.signed ? 'border-emerald-300 bg-emerald-50/50 rounded-lg' : 'border-slate-300 rounded-lg'}">
+                                    ${doc.signed ? `
+                                        <span class="signature-font text-xl text-indigo-800 font-bold">สมชาย ใจดี</span>
+                                        <span class="text-[10px] text-emerald-700"><i class="fa-solid fa-certificate mr-0.5"></i>Digitally Signed: ${doc.signedAt}</span>
+                                    ` : `<span class="text-xs text-slate-400">(รอการลงนามดิจิทัล)</span>`}
+                                </div>
+                                <div class="font-semibold">(รศ.ดร.สมชาย ใจดี)</div>
+                                <div class="text-xs text-slate-600">หัวหน้าภาควิชา${r.major}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 border-t border-slate-200 flex items-center justify-end gap-2 bg-white">
+                    <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-600">ปิด</button>
+                    ${allowSign && !doc.signed ? `
+                        <button onclick="signDocument('${r.id}', '${docType}')" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-signature"></i> ยืนยันการลงนามดิจิทัล
+                        </button>
+                    ` : `
+                        <button onclick="showToast('จำลองการดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-download"></i> ดาวน์โหลด PDF
+                        </button>
+                    `}
+                </div>
+            `, 'max-w-2xl');
+        }
+
+        function signDocument(id, docType) {
+            const r = appState.requests.find(x => x.id === id);
+            r.docs[docType].signed = true;
+            r.docs[docType].signedAt = nowDateTime();
+            r.docs[docType].signedBy = 'รศ.ดร.สมชาย ใจดี';
+            if (docType === 'requestLetter') r.status = 'req_signed';
+            if (docType === 'referralLetter') r.status = 'ref_signed';
+            saveState();
+            closeModal();
+            renderApp();
+            showToast(`ลงนามดิจิทัลเอกสาร ${r.docs[docType].docNo} สำเร็จ!`);
+        }
+
+        // Student Upload Acceptance
+        function openUploadAcceptanceModal(id) {
+            openModal(`
+                <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900">อัปโหลดแบบตอบรับจากบริษัท</h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="p-5 space-y-4">
+                    <div class="border-2 border-dashed border-indigo-200 rounded-xl p-6 text-center bg-indigo-50/40">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-indigo-500 mb-2"></i>
+                        <div class="text-sm font-medium text-slate-700">จำลองการแนบไฟล์ PDF แบบตอบรับ</div>
+                        <div class="text-xs text-slate-500 mt-1">ระบบจะเปลี่ยนสถานะและแจ้งเจ้าหน้าที่ออกหนังสือส่งตัวอัตโนมัติ</div>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm">ยกเลิก</button>
+                        <button onclick="confirmUploadAcceptance('${id}')" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">ยืนยันอัปโหลด</button>
+                    </div>
+                </div>
+            `, 'max-w-md');
+        }
+
+        function confirmUploadAcceptance(id) {
+            const r = appState.requests.find(x => x.id === id);
+            r.companyAcceptanceFile = `acceptance_${r.studentId}.pdf`;
+            r.status = 'company_accepted';
+            saveState();
+            closeModal();
+            renderApp();
+            showToast('อัปโหลดแบบตอบรับแล้ว! แจ้งเจ้าหน้าที่ออกหนังสือส่งตัวเรียบร้อย');
+        }
+
+        // Student E-Logbook
+        function openLogbookModal(id) {
+            openModal(`
+                <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900">เพิ่มบันทึกการฝึกงาน (E-Logbook)</h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form onsubmit="submitLogbook(event, '${id}')" class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ *</label>
+                        <input required id="lb-date" type="date" value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้องานที่ปฏิบัติ *</label>
+                        <input required id="lb-title" type="text" placeholder="เช่น พัฒนาหน้า Dashboard ด้วย Tailwind CSS" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดและสิ่งที่ได้เรียนรู้ *</label>
+                        <textarea required id="lb-detail" rows="3" placeholder="อธิบายงานที่ทำ ปัญหาที่พบ และวิธีแก้ไข..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm">ยกเลิก</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">บันทึก</button>
+                    </div>
+                </form>
+            `, 'max-w-md');
+        }
+
+        function submitLogbook(e, id) {
+            e.preventDefault();
+            const r = appState.requests.find(x => x.id === id);
+            r.logbooks.unshift({
+                id: Date.now(),
+                date: document.getElementById('lb-date').value,
+                title: document.getElementById('lb-title').value.trim(),
+                detail: document.getElementById('lb-detail').value.trim()
+            });
+            saveState();
+            closeModal();
+            renderApp();
+            showToast('บันทึก E-Logbook เรียบร้อยแล้ว');
+        }
+
+        // Student Final Report
+        function openFinalReportModal(id) {
+            openModal(`
+                <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900">ส่งรายงานสรุปการฝึกงาน (ขั้นตอนสุดท้าย)</h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form onsubmit="submitFinalReport(event, '${id}')" class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อหัวข้อรายงานสรุปการฝึกงาน *</label>
+                        <input required id="fr-title" type="text" value="รายงานการพัฒนาระบบเว็บแอปพลิเคชันระหว่างฝึกงาน" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm">ยกเลิก</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">ส่งรายงาน & ปิดจ๊อบฝึกงาน</button>
+                    </div>
+                </form>
+            `, 'max-w-md');
+        }
+
+        function submitFinalReport(e, id) {
+            e.preventDefault();
+            const r = appState.requests.find(x => x.id === id);
+            r.finalReport = { title: document.getElementById('fr-title').value.trim(), submittedAt: nowDateTime() };
+            r.status = 'completed';
+            saveState();
+            closeModal();
+            renderApp();
+            showToast('🎉 ยินดีด้วย! เสร็จสิ้นกระบวนการฝึกงานครบทั้ง 16 ขั้นตอนแล้ว');
+        }
+
+        // Advisor Actions
+        function advisorClaim(id) {
+            const r = appState.requests.find(x => x.id === id);
+            r.advisorName = 'ผศ.ดร.วิภาดา แสงสว่าง';
+            r.status = 'advisor_assigned';
+            saveState();
+            renderApp();
+            showToast(`คุณได้เลือกเป็นที่ปรึกษาและเข้านิเทศ ${r.studentName} แล้ว`);
+        }
+
+        function openScheduleModal(id) {
+            openModal(`
+                <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900">นัดหมายการเข้านิเทศ</h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form onsubmit="submitSchedule(event, '${id}')" class="p-5 space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">รูปแบบการนิเทศ</label>
+                            <select id="sc-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                                <option value="online">Online (Zoom/Meet)</option>
+                                <option value="onsite">Onsite (เข้าพบที่บริษัท)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่</label>
+                            <input required id="sc-date" type="date" value="2026-06-20" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">เวลา</label>
+                        <input required id="sc-time" type="time" value="14:00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์ประชุม / สถานที่</label>
+                        <input required id="sc-loc" type="text" value="https://meet.google.com/xyz-1234-abc" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm">ยกเลิก</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">บันทึกนัดหมาย</button>
+                    </div>
+                </form>
+            `, 'max-w-md');
+        }
+
+        function submitSchedule(e, id) {
+            e.preventDefault();
+            const r = appState.requests.find(x => x.id === id);
+            r.visitSchedule = {
+                mode: document.getElementById('sc-mode').value,
+                date: document.getElementById('sc-date').value,
+                time: document.getElementById('sc-time').value,
+                linkOrLocation: document.getElementById('sc-loc').value.trim()
+            };
+            r.status = 'visit_pending_doc';
+            saveState();
+            closeModal();
+            renderApp();
+            showToast('บันทึกนัดหมายเรียบร้อย! แจ้งเจ้าหน้าที่ออกหนังสือเข้านิเทศแล้ว');
+        }
+
+        function openAdvisorEvalModal(id) {
+            openModal(`
+                <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900">แบบประเมินการเข้านิเทศ (Rubric)</h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form onsubmit="submitAdvisorEval(event, '${id}')" class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">คะแนนรวมการนิเทศ (เต็ม 100)</label>
+                        <input required id="ae-score" type="number" min="0" max="100" value="90" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อเสนอแนะสำหรับนักศึกษา</label>
+                        <textarea required id="ae-comment" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">นักศึกษามีความรับผิดชอบดีเยี่ยม สามารถปรับตัวเข้ากับทีมพัฒนาได้อย่างรวดเร็ว</textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm">ยกเลิก</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">บันทึกผลประเมิน</button>
+                    </div>
+                </form>
+            `, 'max-w-md');
+        }
+
+        function submitAdvisorEval(e, id) {
+            e.preventDefault();
+            const r = appState.requests.find(x => x.id === id);
+            r.advisorEval = {
+                score: Number(document.getElementById('ae-score').value),
+                comment: document.getElementById('ae-comment').value.trim(),
+                evaluatedAt: nowDateTime()
+            };
+            if (r.companyEval) r.status = 'evaluated';
+            saveState();
+            closeModal();
+            renderApp();
+            showToast('บันทึกผลการประเมินการนิเทศเรียบร้อยแล้ว');
+        }
+
+        // ============================================================
+        // 6. COMPANY PORTAL (MAGIC LINK SIMULATION)
+        // ============================================================
+        function openCompanyPortal() {
+            const rows = appState.requests.map(r => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="text-sm font-bold text-slate-900">${r.studentName} (${r.studentId})</div>
+                        <div class="text-xs text-slate-500">${r.companyName} — ${r.position}</div>
+                        <span class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${STATUS_MAP[r.status].color}">${STATUS_MAP[r.status].label}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        ${r.status === 'req_signed' ? `
+                            <button onclick="companyAccept('${r.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700">
+                                <i class="fa-solid fa-check mr-1"></i> กดตอบรับเข้าฝึกงาน
+                            </button>
+                        ` : ''}
+                        ${(r.status === 'visit_ready' || r.status === 'evaluated') && !r.companyEval ? `
+                            <button onclick="companyEvaluate('${r.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700">
+                                <i class="fa-solid fa-star mr-1"></i> ประเมินผลการฝึกงาน (จำลอง)
+                            </button>
+                        ` : ''}
+                        ${r.companyEval ? `<span class="text-xs font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>ประเมินแล้ว (${r.companyEval.score}/100)</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            openModal(`
+                <div class="p-5 bg-emerald-700 text-white flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold"><i class="fa-solid fa-building mr-2"></i>Company Portal (Magic Link Simulation)</h3>
+                        <p class="text-xs text-emerald-100 mt-0.5">หน้าเว็บเฉพาะสำหรับสถานประกอบการ เพื่อตอบรับและประเมินผลออนไลน์โดยไม่ต้องใช้กระดาษ</p>
+                    </div>
+                    <button onclick="closeModal()" class="text-emerald-100 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+                <div class="p-5 space-y-3 overflow-y-auto custom-scrollbar">
+                    ${rows}
+                </div>
+                <div class="p-4 border-t border-slate-200 flex justify-end">
+                    <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700">ปิดหน้าต่าง</button>
+                </div>
+            `, 'max-w-2xl');
+        }
+
+        function companyAccept(id) {
+            const r = appState.requests.find(x => x.id === id);
+            r.companyAcceptanceFile = `company_portal_accept_${r.studentId}.pdf`;
+            r.status = 'company_accepted';
+            saveState();
+            renderApp();
+            openCompanyPortal();
+            showToast(`บริษัทกดตอบรับ ${r.studentName} เรียบร้อยแล้ว!`);
+        }
+
+        function companyEvaluate(id) {
+            const r = appState.requests.find(x => x.id === id);
+            r.companyEval = {
+                score: 94,
+                comment: 'ทำงานร่วมกับทีมได้ดี เรียนรู้ไว และส่งมอบงานตรงเวลา',
+                evaluatedAt: nowDateTime()
+            };
+            if (r.advisorEval) r.status = 'evaluated';
+            saveState();
+            renderApp();
+            openCompanyPortal();
+            showToast(`บริษัทส่งแบบประเมินสำหรับ ${r.studentName} เรียบร้อยแล้ว!`);
+        }
+
+        // Initial Render
+        renderApp();
+    </script>
+</body>
+</html>
