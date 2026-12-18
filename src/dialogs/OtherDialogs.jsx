@@ -9,6 +9,14 @@ import { DOC_TITLES, STEPS } from '../lib/constants.js';
 import { blobUrl, companyKey, stamp, thDate, today } from '../lib/utils.js';
 import { Badge, Btn, Field, FileLink, Modal, Paper } from '../components/ui.jsx';
 
+/** Save a generated file: claude.ai downloads when available, otherwise a normal browser download (GitHub Pages). */
+async function saveFile(downloads, filename, data, type) {
+  if (downloads) return downloads.save({ filename, data });
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function LogbookDialog({ id }) {
   const { reqs, saveReq } = useData();
   const ui = useUi();
@@ -71,13 +79,13 @@ export function DetailDialog({ id }) {
 }
 
 export function SettingsDialog() {
-  const { cfg, saveCfg, upload } = useData();
+  const { cfg, saveCfg, upload, mode, exportAll, importAll, downloads } = useData();
   const ui = useUi();
   const [v, set] = useDraft('settings', { ...cfg, headSign: needsHead(cfg) });
   const [file, setFile] = useState(null);
   const F = [['uni', 'มหาวิทยาลัย'], ['fac', 'คณะ'], ['dept', 'ภาควิชา'], ['term', 'ภาคการศึกษา เช่น 1/2570'], ['phone', 'โทรศัพท์ภาควิชา'], ['head', 'ชื่อหัวหน้าภาควิชา (ผู้ลงนาม)'], ['addr', 'ที่อยู่ภาควิชา (หัวหนังสือ)', 'textarea', 1], ['headTitle', 'ตำแหน่งผู้ลงนาม'], ['prefix', 'เลขที่หนังสือ ส่วนหน้า เช่น อว 0603.12/'], ['year', 'ปี พ.ศ. ท้ายเลขหนังสือ (ว่าง = ปีปัจจุบัน)']];
   const submit = async () => {
-    try { const up = await upload(file); saveCfg({ ...v, sig: up || cfg.sig || null }); ui.close(); ui.toast('บันทึกการตั้งค่าแล้ว'); } catch (e) { ui.toast(e.message); }
+    try { const up = await upload(file, { inline: true }); saveCfg({ ...v, sig: up || cfg.sig || null }); ui.close(); ui.toast('บันทึกการตั้งค่าแล้ว'); } catch (e) { ui.toast(e.message); }
   };
   return (
     <Modal title="ตั้งค่าภาควิชา" onClose={ui.close} onSubmit={submit} footer={<><Btn onClick={ui.close}>ยกเลิก</Btn><button className="b-blue">บันทึก</button></>}>
@@ -85,7 +93,11 @@ export function SettingsDialog() {
         {F.map(([k, l, t, full]) => <Field key={k} k={k} label={l} type={t} full={!!full} v={v} set={set} />)}
         <label className="full" style={{ display: 'flex', gap: 10, alignItems: 'center', color: 'var(--ink)' }}><input type="checkbox" style={{ width: 22, height: 22, flex: 'none' }} checked={!!v.headSign} onChange={(e) => set({ headSign: e.target.checked })} />ให้หัวหน้าภาควิชากดลงนามหนังสือขอความอนุเคราะห์และหนังสือส่งตัวก่อนส่งให้นักศึกษา</label>
         <label className="full">รูปลายมือชื่อหัวหน้าภาควิชา (PNG พื้นใส){cfg.sig && <> · ปัจจุบัน <img src={blobUrl(cfg.sig)} alt="ลายมือชื่อ" style={{ height: 36, verticalAlign: 'middle' }} /></>}<input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label>
-      </div></div>
+      </div>
+      {mode === 'local' && <div className="att" style={{ marginTop: 14 }}><b>สำรองและย้ายข้อมูล</b><br /><span className="small mut">ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น ดาวน์โหลดไฟล์สำรองเก็บไว้ หรือนำไปเปิดในเครื่องอื่น ไฟล์แนบรวมอยู่ในไฟล์สำรองด้วย</span>
+        <div className="docs"><Btn small icon="download" onClick={async () => { const txt = await exportAll(); await saveFile(downloads, `internship-backup-${today()}.json`, txt, 'application/json'); }}>ดาวน์โหลดไฟล์สำรอง</Btn>
+          <label className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>นำเข้าไฟล์สำรอง<input type="file" accept="application/json,.json" style={{ width: 'auto' }} onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { const n = await importAll(await f.text()); ui.toast(`นำเข้าแล้ว ${n} คำร้อง`); ui.close(); } catch (err) { ui.toast(err.message || 'นำเข้าไม่สำเร็จ'); } }} /></label></div></div>}
+      </div>
     </Modal>
   );
 }
@@ -107,10 +119,10 @@ export function DocDialog({ kind, id, visitKey, back }) {
   }
   const backTo = back || id;
   const copy = async () => { try { await navigator.clipboard.writeText(document.getElementById('paper').innerText); ui.toast('คัดลอกแล้ว'); } catch { ui.toast('คัดลอกไม่ได้ ลองเลือกข้อความเอง'); } };
-  const save = async () => { try { await downloads.save({ filename: file.name, data: wordDoc(title, file.body) }); } catch (e) { if (e?.code !== 'declined' && e?.name !== 'AbortError') ui.toast('ดาวน์โหลดไม่สำเร็จ'); } };
+  const save = async () => { try { await saveFile(downloads, file.name, wordDoc(title, file.body), 'application/msword'); } catch (e) { if (e?.code !== 'declined' && e?.name !== 'AbortError') ui.toast('ดาวน์โหลดไม่สำเร็จ'); } };
   return (
     <Modal wide title={title} onClose={ui.close}
-      footer={<>{backTo && ui.role !== 'advisor' ? <Btn onClick={() => ui.open('detail', { id: backTo })}>กลับ</Btn> : <Btn onClick={ui.close}>ปิด</Btn>}<Btn icon="copy" onClick={copy}>คัดลอกข้อความ</Btn>{downloads && <Btn kind="blue" icon="download" onClick={save}>ดาวน์โหลดไฟล์ Word</Btn>}</>}>
+      footer={<>{backTo && ui.role !== 'advisor' ? <Btn onClick={() => ui.open('detail', { id: backTo })}>กลับ</Btn> : <Btn onClick={ui.close}>ปิด</Btn>}<Btn icon="copy" onClick={copy}>คัดลอกข้อความ</Btn>{(downloads || !window.claude) && <Btn kind="blue" icon="download" onClick={save}>ดาวน์โหลดไฟล์ Word</Btn>}</>}>
       <div className="db" style={{ background: 'var(--soft)' }}><Paper id="paper" html={html} /><p className="small mut">ส่งไฟล์ให้บริษัททางอีเมลได้ทันทีโดยไม่ต้องพิมพ์ ถ้าต้องการ PDF ให้เปิดไฟล์ Word แล้วบันทึกเป็น PDF</p></div>
     </Modal>
   );

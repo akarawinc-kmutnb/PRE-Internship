@@ -1,10 +1,32 @@
 # ระบบบริหารจัดการการฝึกงาน (React + Vite)
 
+ไฟล์ชุดเดียวกันรันได้ทั้งบน GitHub Pages และใน claude.ai artifact (ใน artifact ใช้ฐานข้อมูลกลางและที่เก็บไฟล์ของ claude.ai)
+
 โครงสร้างแบบ Component ของเว็บแอประบบขอฝึกงาน 9 ขั้นตอน
+
+## รันบน GitHub Pages
+1. สร้าง repository ใหม่บน GitHub แล้วอัปโหลดไฟล์ทั้งหมดในโฟลเดอร์นี้ (รวมโฟลเดอร์ `.github`) ขึ้น branch `main`
+   ```
+   git init && git add . && git commit -m "Internship system"
+   git branch -M main
+   git remote add origin https://github.com/<ชื่อผู้ใช้>/<ชื่อ-repo>.git
+   git push -u origin main
+   ```
+2. ไปที่ **Settings > Pages** ของ repository ตรง **Build and deployment > Source** เลือก **GitHub Actions**
+3. ดูความคืบหน้าที่แท็บ **Actions** (workflow ชื่อ "Deploy to GitHub Pages") เมื่อเสร็จจะได้ลิงก์ `https://<ชื่อผู้ใช้>.github.io/<ชื่อ-repo>/`
+4. ทุกครั้งที่ push ขึ้น `main` เว็บจะอัปเดตเองภายใน 1–2 นาที
+
+### ข้อควรรู้เมื่อรันบน GitHub Pages
+- GitHub Pages เป็นเว็บแบบ static ไม่มีฐานข้อมูลกลาง ระบบจึงเก็บข้อมูลใน **localStorage** และไฟล์แนบ (ใบตอบรับ ใบประเมิน) ใน **IndexedDB** ของเบราว์เซอร์แต่ละเครื่อง
+- แต่ละคน แต่ละเครื่องจึงเห็นข้อมูลของตัวเองเท่านั้น เหมาะกับการสาธิตหรือใช้งานโดยเจ้าหน้าที่บนเครื่องเดียว
+- สำรองหรือย้ายข้อมูลได้ที่ **ตั้งค่าภาควิชา > สำรองและย้ายข้อมูล** (ไฟล์ JSON รวมไฟล์แนบ)
+- ถ้าต้องการให้หลายคนใช้ข้อมูลชุดเดียวกัน ต้องต่อฐานข้อมูลภายนอก เช่น Firebase หรือ Supabase โดยแก้เฉพาะ `src/store/DataContext.jsx` (ฟังก์ชัน `put`, `deleteReq`, `saveCfg`, `upload` และการอ่านข้อมูลใน `useEffect`)
+- ลายเซ็นหัวหน้าภาคจะเก็บเป็นรูปในข้อมูลตั้งค่า และไฟล์ Word ดาวน์โหลดผ่านเบราว์เซอร์ตามปกติ
 
 ## คำสั่ง
 - `npm install` ติดตั้งแพ็กเกจ
-- `npm run dev` เปิดเครื่องพัฒนา (ข้อมูลจะเก็บใน localStorage ของเบราว์เซอร์ เพราะไม่มีฐานข้อมูลของ claude.ai)
+- `npm run dev` เปิดเครื่องพัฒนาที่ http://localhost:5173 (ข้อมูลเก็บในเบราว์เซอร์ เหมือนบน GitHub Pages)
+- `npm run preview` ดูผลลัพธ์หลัง build
 - `npm run build` สร้างไฟล์ใน `dist/` สำหรับอัปเดตเว็บแอป
 
 ## โครงสร้าง
@@ -18,6 +40,7 @@ src/
     utils.js             วันที่ภาษาไทย รหัสบริษัท เกรด ฯลฯ
     domain.js            กฎของกระบวนการ (ออกหนังสือ ลงนาม สถานะขั้นตอน คะแนน)
     letters.js           ร่างหนังสือราชการทุกฉบับ และไฟล์ Word
+    localFiles.js        เก็บไฟล์แนบใน IndexedDB เมื่อรันนอก claude.ai
   store/
     DataContext.jsx      ข้อมูลกลาง (ฐานข้อมูล claude.ai หรือ localStorage) และอัปโหลดไฟล์
     UiContext.jsx        บทบาท ชื่อผู้ใช้ ตัวกรอง dialog ที่เปิด toast

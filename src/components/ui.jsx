@@ -1,5 +1,6 @@
 // Small shared building blocks.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { getLocalFile, isLocalFile } from '../lib/localFiles.js';
 import Icon from './Icon.jsx';
 import { STATUS, STEPS } from '../lib/constants.js';
 import { blobUrl, thDate } from '../lib/utils.js';
@@ -39,7 +40,23 @@ export function FileField({ label, onFile, canUpload }) {
     {!canUpload && <span className="small" style={{ color: 'var(--rose)' }}>บัญชีนี้ยังอัปโหลดไฟล์ไม่ได้ ให้เจ้าหน้าที่แนบแทน หรือขอสิทธิ์ผู้ร่วมใช้งาน</span>}</label>;
 }
 
-export const FileLink = ({ f }) => (f ? <a href={blobUrl(f)} target="_blank" rel="noopener">{f.name || 'ไฟล์แนบ'}</a> : <span className="mut">ยังไม่มีไฟล์</span>);
+/** URL for an attachment; files kept in this browser (GitHub Pages mode) get an object URL. */
+export function useFileUrl(f) {
+  const [url, setUrl] = useState(() => (isLocalFile(f) ? '' : blobUrl(f)));
+  useEffect(() => {
+    if (!isLocalFile(f)) { setUrl(blobUrl(f)); return; }
+    let u = '', live = true;
+    getLocalFile(f.id).then((b) => { if (live && b) { u = URL.createObjectURL(b); setUrl(u); } }).catch(() => {});
+    return () => { live = false; if (u) URL.revokeObjectURL(u); };
+  }, [f?.id, f?.dataUrl]);
+  return url;
+}
+
+export function FileLink({ f }) {
+  const url = useFileUrl(f);
+  if (!f) return <span className="mut">ยังไม่มีไฟล์</span>;
+  return url ? <a href={url} target="_blank" rel="noopener" download={isLocalFile(f) ? f.name : undefined}>{f.name || 'ไฟล์แนบ'}</a> : <span className="mut">{f.name} (ไม่พบไฟล์ในเบราว์เซอร์นี้)</span>;
+}
 
 /** A letter, rendered from an HTML string whose data values are already escaped (see lib/letters.js). */
 export const Paper = ({ html, id }) => <div className="paper" id={id} dangerouslySetInnerHTML={{ __html: html }} />;

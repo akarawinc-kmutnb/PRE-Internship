@@ -11,8 +11,8 @@ function head(cfg, no, date) {
 }
 
 function signature(cfg, signed, abs) {
-  const img = signed && cfg.sig ? `<img src="${(abs ? location.origin : '') + blobUrl(cfg.sig)}" alt="" style="height:48px"><br>` : '';
-  const stampTxt = signed && !cfg.sig ? '<span class="esig">ลงนามอิเล็กทรอนิกส์</span><br>' : '';
+  const img = signed && blobUrl(cfg.sig) ? `<img src="${(abs && !cfg.sig.dataUrl ? location.origin : '') + blobUrl(cfg.sig)}" alt="" style="height:48px"><br>` : '';
+  const stampTxt = signed && !blobUrl(cfg.sig) ? '<span class="esig">ลงนามอิเล็กทรอนิกส์</span><br>' : '';
   return `<p style="margin:26px 0 0 48%" class="c">ขอแสดงความนับถือ</p><p style="margin:${signed ? '6px' : '40px'} 0 0 48%" class="c">${img}${stampTxt}(${esc(cfg.head || '……………………………………')})<br>${esc(cfg.headTitle || 'หัวหน้าภาควิชา')}${esc((cfg.dept || '').replace(/^ภาควิชา/, ''))}</p><p style="margin-top:26px">${esc(cfg.dept)}<br>โทร. ${esc(cfg.phone || '…………')}</p>`;
 }
 

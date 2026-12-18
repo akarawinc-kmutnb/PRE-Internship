@@ -14,7 +14,8 @@ export const thDate = (s) => {
 
 export const stamp = (t) => (t ? new Date(t).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
-export const blobUrl = (f) => (f && f.id ? '/_blob/' + encodeURIComponent(f.id) : '');
+/** URL of an attachment: a data: URL (small images kept inline), or a claude.ai asset. Local IndexedDB files have no URL (see useFileUrl). */
+export const blobUrl = (f) => (f?.dataUrl ? f.dataUrl : f && f.id && !String(f.id).startsWith('local-') ? '/_blob/' + encodeURIComponent(f.id) : '');
 
 /** Stable id for a company, from its name (same hash as the single-file version, so saved data still matches). */
 export const companyKey = (name) => {

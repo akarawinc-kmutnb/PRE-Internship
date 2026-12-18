@@ -9,7 +9,7 @@ export function RoleBar() {
   const { mode, cfg } = useData();
   const ui = useUi();
   const pending = usePending();
-  const banner = mode === 'db' ? 'เชื่อมต่อฐานข้อมูลกลางแล้ว ทุกคนเห็นข้อมูลชุดเดียวกัน' : mode === 'local' ? 'โหมดออฟไลน์: ข้อมูลบันทึกเฉพาะในเบราว์เซอร์นี้' : 'กำลังเชื่อมต่อฐานข้อมูล…';
+  const banner = mode === 'db' ? 'เชื่อมต่อฐานข้อมูลกลางแล้ว ทุกคนเห็นข้อมูลชุดเดียวกัน' : mode === 'local' ? (window.claude ? 'โหมดออฟไลน์: ข้อมูลบันทึกเฉพาะในเบราว์เซอร์นี้' : 'ข้อมูลและไฟล์แนบบันทึกในเบราว์เซอร์นี้ สำรองหรือย้ายข้อมูลได้ที่ปุ่มตั้งค่า') : 'กำลังเชื่อมต่อฐานข้อมูล…';
   return (
     <div className="rolebar"><div className="wrap rb">
       <div className="hint"><span className="dot" /><span>{banner}</span></div>

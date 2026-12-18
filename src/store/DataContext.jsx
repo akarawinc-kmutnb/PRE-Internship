@@ -2,6 +2,7 @@
 // Collections: requests/<id>, companies/<companyKey>, config/main (same layout as the single-file version).
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_CONFIG } from '../lib/constants.js';
+import { allLocalFiles, dataUrlToBlob, fileToDataUrl, putLocalFile, putLocalFileAs } from '../lib/localFiles.js';
 
 const DataCtx = createContext(null);
 export const useData = () => useContext(DataCtx);
@@ -71,13 +72,35 @@ export function DataProvider({ children, onError }) {
     };
   }, []);
 
-  const upload = async (file) => {
+  /** Store an attachment: claude.ai assets when available; otherwise this browser (IndexedDB), or inline for small images (inline: true). */
+  const upload = async (file, { inline } = {}) => {
     if (!file) return null;
-    if (!assets) throw new Error('อัปโหลดไฟล์ไม่ได้ในตอนนี้ (ไม่มีสิทธิ์หรือระบบไม่พร้อม)');
-    const r = await assets.upload(file);
-    return { id: r.id, name: file.name, type: r.contentType || file.type, size: r.sizeBytes || file.size };
+    if (assets) {
+      const r = await assets.upload(file);
+      return { id: r.id, name: file.name, type: r.contentType || file.type, size: r.sizeBytes || file.size };
+    }
+    if (mode !== 'local') throw new Error('อัปโหลดไฟล์ไม่ได้ในตอนนี้ (ไม่มีสิทธิ์หรือระบบไม่พร้อม)');
+    if (inline) return { dataUrl: await fileToDataUrl(file), name: file.name, type: file.type, size: file.size };
+    return { id: await putLocalFile(file), name: file.name, type: file.type, size: file.size };
   };
 
-  const value = { reqs, comps, cfg, mode, canUpload: !!assets, downloads, upload, ...api };
+  /** Backup of everything in local mode, attachments included, as one JSON text. */
+  const exportAll = async () => {
+    const files = {};
+    try { for (const [k, b] of Object.entries(await allLocalFiles())) files[k] = await fileToDataUrl(b); } catch {}
+    const s = latest.current;
+    return JSON.stringify({ app: 'internship-system', version: 1, exported: new Date().toISOString(), reqs: Object.fromEntries(s.reqs), comps: Object.fromEntries(s.comps), cfg: s.cfg, files });
+  };
+  const importAll = async (text) => {
+    const d = JSON.parse(text);
+    if (d.app !== 'internship-system') throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบ');
+    for (const [k, u] of Object.entries(d.files || {})) await putLocalFileAs(k, await dataUrlToBlob(u));
+    const reqsN = new Map(Object.entries(d.reqs || {})), compsN = new Map(Object.entries(d.comps || {})), cfgN = { ...DEFAULT_CONFIG, ...(d.cfg || {}) };
+    latest.current = { reqs: reqsN, comps: compsN, cfg: cfgN }; setReqs(reqsN); setComps(compsN); setCfg(cfgN);
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ reqs: d.reqs || {}, comps: d.comps || {}, cfg: cfgN })); } catch {}
+    return reqsN.size;
+  };
+
+  const value = { reqs, comps, cfg, mode, canUpload: !!assets || mode === 'local', downloads, upload, exportAll, importAll, ...api };
   return <DataCtx.Provider value={value}>{children}</DataCtx.Provider>;
 }
