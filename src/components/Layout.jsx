@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { ROLES } from '../lib/constants.js';
 import { useData } from '../store/DataContext.jsx';
@@ -8,30 +8,57 @@ import { usePending } from '../views/usePending.js';
 
 export function EmailLogin() {
   const ui = useUi();
-  const [name, setName] = useState(ui.rawName || '');
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [sentCode, setSentCode] = useState('');
-  const [step, setStep] = useState('email');
+  const googleButton = useRef(null);
   const [error, setError] = useState('');
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-  const sendCode = (e) => {
-    e.preventDefault();
-    const cleanEmail = email.trim();
-    if (!name.trim()) { setError('กรุณากรอกชื่อ-นามสกุล'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) { setError('กรุณากรอกอีเมลให้ถูกต้อง'); return; }
-    const nextCode = String(Math.floor(100000 + Math.random() * 900000));
-    setSentCode(nextCode);
-    setCode('');
-    setStep('code');
-    setError('');
-  };
+  useEffect(() => {
+    if (!clientId) return;
+    let cancelled = false;
+    const initialize = () => {
+      if (cancelled || !window.google?.accounts?.id || !googleButton.current) return;
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: (response) => {
+          try {
+            const base64 = response.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            const bytes = Uint8Array.from(window.atob(base64), (c) => c.charCodeAt(0));
+            const payload = JSON.parse(new TextDecoder().decode(bytes));
+            if (!payload.email_verified || !payload.email) throw new Error('อีเมลยังไม่ได้ยืนยันโดย Google');
+            ui.signIn(payload.email, payload.name || payload.email);
+          } catch (e) {
+            setError(e.message || 'ไม่สามารถยืนยันบัญชี Google ได้');
+          }
+        },
+      });
+      googleButton.current.replaceChildren();
+      window.google.accounts.id.renderButton(googleButton.current, {
+        type: 'standard',
+        theme: 'outline',
+        size: 'large',
+        text: 'signin_with',
+        shape: 'rectangular',
+        width: 380,
+        locale: 'th',
+      });
+    };
 
-  const verify = (e) => {
-    e.preventDefault();
-    if (code.trim() !== sentCode) { setError('รหัสยืนยันไม่ถูกต้อง'); return; }
-    ui.signIn(email, name);
-  };
+    if (window.google?.accounts?.id) initialize();
+    else {
+      const existing = document.querySelector('script[data-google-identity]');
+      if (existing) existing.addEventListener('load', initialize, { once: true });
+      else {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.dataset.googleIdentity = 'true';
+        script.onload = initialize;
+        document.head.appendChild(script);
+      }
+    }
+    return () => { cancelled = true; };
+  }, [clientId]);
 
   return (
     <main className="login-page">
@@ -40,34 +67,20 @@ export function EmailLogin() {
           <div className="login-logo"><Icon name="briefcase" /></div>
           <div>
             <p className="login-kicker">ระบบบริหารจัดการการฝึกงาน</p>
-            <h1 id="login-title">{step === 'email' ? 'เข้าสู่ระบบด้วยอีเมล' : 'ยืนยันอีเมลของคุณ'}</h1>
+            <h1 id="login-title">เข้าสู่ระบบด้วย Google</h1>
           </div>
         </div>
-        {step === 'email' ? (
-          <form onSubmit={sendCode} className="login-form">
-            <label>ชื่อ-นามสกุล
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="ชื่อและนามสกุล" autoComplete="name" />
-            </label>
-            <label>อีเมล
-              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="name@example.com" autoComplete="email" />
-            </label>
+        {clientId ? (
+          <div className="google-login">
+            <div ref={googleButton} className="google-button" aria-label="เข้าสู่ระบบด้วย Google" />
             {error && <div className="login-error" role="alert">{error}</div>}
-            <button className="b-blue login-submit" type="submit">ส่งรหัสยืนยัน <Icon name="arrow-right" /></button>
-            <p className="login-note">ระบบใช้รหัสยืนยันเพื่อตรวจสอบผู้ใช้งานสำหรับการบันทึกข้อมูลในอุปกรณ์นี้</p>
-          </form>
+            <p className="login-note">เข้าใช้งานด้วยบัญชีอีเมล Google ที่มีการยืนยันตัวตนแล้ว</p>
+          </div>
         ) : (
-          <form onSubmit={verify} className="login-form">
-            <p className="login-email">รหัสยืนยันสำหรับ <b>{email.trim()}</b></p>
-            <label>รหัสยืนยัน 6 หลัก
-              <input className="otp-input" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" />
-            </label>
-            <div className="demo-code" role="status">
-              <span>โหมดสาธิต รหัส OTP:</span> <b>{sentCode}</b>
-            </div>
-            {error && <div className="login-error" role="alert">{error}</div>}
-            <button className="b-blue login-submit" type="submit" disabled={code.length !== 6}>ยืนยันและเข้าสู่ระบบ <Icon name="check" /></button>
-            <button className="lnk login-resend" type="button" onClick={() => { setStep('email'); setError(''); }}>เปลี่ยนอีเมลหรือขอรหัสใหม่</button>
-          </form>
+          <div className="login-error" role="alert">
+            ยังไม่ได้ตั้งค่า Google OAuth Client ID<br />
+            ให้กำหนด <b>VITE_GOOGLE_CLIENT_ID</b> ในไฟล์ <b>.env</b>
+          </div>
         )}
       </section>
     </main>
@@ -99,7 +112,7 @@ export function Header() {
       <div className="logo"><div className="ic"><Icon name="briefcase" /></div><div><h1>ระบบบริหารจัดการการฝึกงาน</h1><p>{[cfg.dept, cfg.fac, cfg.uni].filter(Boolean).join(' · ')}{cfg.term ? ' • ภาคการศึกษา ' + cfg.term : ''}</p></div></div>
       <div className="me"><div className="account-chip" title={ui.authUser?.email}><span className="account-avatar">{(ui.authUser?.name || ui.name || 'U').trim().charAt(0)}</span><span><b>{ui.authUser?.name || ui.name}</b><small>{ui.authUser?.email}</small></span></div>
         <button type="button" title="ตั้งค่าภาควิชา" aria-label="ตั้งค่าภาควิชา" onClick={() => ui.open('settings')}><Icon name="settings" /></button>
-        <button type="button" title="ออกจากระบบ" aria-label="ออกจากระบบ" onClick={ui.signOut}><Icon name="log-out" /></button></div>
+        <button type="button" title="ออกจากระบบ" aria-label="ออกจากระบบ" onClick={() => { window.google?.accounts?.id?.disableAutoSelect(); ui.signOut(); }}><Icon name="log-out" /></button></div>
     </div></header>
   );
 }

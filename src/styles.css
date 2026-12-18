@@ -148,6 +148,8 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .otp-input{font-size:28px;text-align:center;letter-spacing:.35em;font-weight:700}
 .demo-code{padding:10px 12px;border-radius:12px;background:var(--amberS);color:var(--amber);text-align:center}
 .login-resend{color:var(--blue);text-align:center;width:100%;min-height:36px}
+.google-login{display:grid;justify-items:center;gap:12px}
+.google-button{display:flex;justify-content:center;min-height:44px;width:100%;overflow:hidden}
 .account-chip{display:flex;align-items:center;gap:8px;max-width:220px}
 .account-chip>span:last-child{display:grid;line-height:1.25}
 .account-chip small{color:var(--mut);max-width:150px;overflow:hidden;text-overflow:ellipsis}
