@@ -131,28 +131,5 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .docs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .toast{position:fixed;top:64px;right:16px;max-width:min(420px,92vw);background:#0f172a;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:translateX(130%);transition:transform .25s;z-index:99;font-size:14px}
 .toast.on{transform:none}
-/* Email verification login */
-.login-page{min-height:100vh;width:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 10%,#dbeafe 0,transparent 30%),linear-gradient(135deg,#f8fafc,#eef2ff)}
-.login-card{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(15,23,42,.12)}
-.login-brand{display:flex;align-items:center;gap:14px;margin-bottom:24px}
-.login-logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#2563eb,#4338ca);display:grid;place-items:center;color:#fff}
-.login-logo svg{width:26px;height:26px}
-.login-kicker{margin:0 0 2px;color:var(--mut);font-size:13px}
-.login-brand h1{font-size:24px}
-.login-form{display:grid;gap:14px}
-.login-submit{width:100%;min-height:48px}
-.login-submit svg{margin-left:auto}
-.login-note{margin:2px 0 0;text-align:center;color:var(--mut);font-size:12.5px}
-.login-error{padding:10px 12px;border-radius:12px;background:var(--roseS);color:var(--rose);font-size:13.5px}
-.login-email{margin:0;color:var(--mut);text-align:center}
-.otp-input{font-size:28px;text-align:center;letter-spacing:.35em;font-weight:700}
-.demo-code{padding:10px 12px;border-radius:12px;background:var(--amberS);color:var(--amber);text-align:center}
-.login-resend{color:var(--blue);text-align:center;width:100%;min-height:36px}
-.google-login{display:grid;justify-items:center;gap:12px}
-.google-button{display:flex;justify-content:center;min-height:44px;width:100%;overflow:hidden}
-.account-chip{display:flex;align-items:center;gap:8px;max-width:220px}
-.account-chip>span:last-child{display:grid;line-height:1.25}
-.account-chip small{color:var(--mut);max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.account-avatar{width:38px;height:38px;border-radius:50%;display:grid!important;place-items:center;background:#2563eb;color:#fff;font-weight:700}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.paper{padding:20px}.me input{width:100%}}
