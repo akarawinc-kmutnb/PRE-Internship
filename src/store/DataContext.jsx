@@ -1,4 +1,4 @@
-// Shared data: the artifact database when available, otherwise this browser's localStorage.
+// Shared data: Google Sheets or the artifact database when available, otherwise localStorage.
 // Collections: requests/<id>, companies/<companyKey>, config/main (same layout as the single-file version).
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_CONFIG } from '../lib/constants.js';
@@ -7,6 +7,19 @@ import { allLocalFiles, dataUrlToBlob, fileToDataUrl, putLocalFile, putLocalFile
 const DataCtx = createContext(null);
 export const useData = () => useContext(DataCtx);
 const LOCAL_KEY = 'intern.data3';
+const SHEETS_API_URL = import.meta.env.VITE_GOOGLE_SHEETS_API_URL?.trim();
+
+async function sheetsRequest(token, payload) {
+  const response = await fetch(SHEETS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ ...payload, token }),
+  });
+  if (!response.ok) throw new Error(`Google Sheets ตอบกลับ HTTP ${response.status}`);
+  const result = await response.json();
+  if (!result.ok) throw new Error(result.error || 'Google Sheets ทำรายการไม่สำเร็จ');
+  return result.data;
+}
 
 function readLocal() {
   try {
@@ -15,11 +28,11 @@ function readLocal() {
   } catch { return { reqs: new Map(), comps: new Map(), cfg: { ...DEFAULT_CONFIG } }; }
 }
 
-export function DataProvider({ children, onError }) {
+export function DataProvider({ children, onError, authToken }) {
   const [reqs, setReqs] = useState(() => new Map());
   const [comps, setComps] = useState(() => new Map());
   const [cfg, setCfg] = useState({ ...DEFAULT_CONFIG });
-  const [mode, setMode] = useState('wait'); // wait | db | local
+  const [mode, setMode] = useState('wait'); // wait | db | sheets | local | sheets-auth | sheets-error
   const [assets, setAssets] = useState(null);
   const [downloads, setDownloads] = useState(null);
   const db = useRef(null);
@@ -27,6 +40,27 @@ export function DataProvider({ children, onError }) {
   latest.current = { reqs, comps, cfg };
 
   useEffect(() => {
+    if (SHEETS_API_URL) {
+      if (!authToken) {
+        setMode('sheets-auth');
+        return;
+      }
+      let cancelled = false;
+      setMode('wait');
+      sheetsRequest(authToken, { action: 'snapshot' }).then((data) => {
+        if (cancelled) return;
+        setReqs(new Map((data.requests || []).map((r) => [r.id, r])));
+        setComps(new Map((data.companies || []).map((c) => [c.id, c])));
+        setCfg({ ...DEFAULT_CONFIG, ...(data.config || {}) });
+        setMode('sheets');
+      }).catch((e) => {
+        if (cancelled) return;
+        setMode('sheets-error');
+        onError?.('เชื่อมต่อ Google Sheets ไม่สำเร็จ: ' + (e.message || e));
+      });
+      return () => { cancelled = true; };
+    }
+
     const goLocal = () => { const l = readLocal(); setReqs(l.reqs); setComps(l.comps); setCfg(l.cfg); setMode('local'); };
     const use = window.claude?.use;
     if (!use) { goLocal(); return; }
@@ -44,7 +78,7 @@ export function DataProvider({ children, onError }) {
     use('assets').then(setAssets).catch(() => {});
     use('downloads').then(setDownloads).catch(() => {});
     return () => { clearTimeout(timer); unsub.forEach((u) => typeof u === 'function' && u()); };
-  }, []);
+  }, [authToken, onError]);
 
   const api = useMemo(() => {
     const saveLocal = (next) => {
@@ -55,7 +89,8 @@ export function DataProvider({ children, onError }) {
       o.updated = Date.now();
       const map = new Map(latest.current[key]); map.set(o.id, o);
       latest.current[key] = map; setter(map);
-      if (db.current) { try { await db.current.doc(`${col}/${o.id}`).set(o); } catch (e) { onError?.('บันทึกไม่สำเร็จ: ' + (e.message || e)); } }
+      if (SHEETS_API_URL) { try { await sheetsRequest(authToken, { action: 'save', collection: col, id: o.id, data: o }); } catch (e) { onError?.('บันทึกไม่สำเร็จ: ' + (e.message || e)); } }
+      else if (db.current) { try { await db.current.doc(`${col}/${o.id}`).set(o); } catch (e) { onError?.('บันทึกไม่สำเร็จ: ' + (e.message || e)); } }
       else saveLocal({ [key]: map });
     };
     return {
@@ -63,14 +98,16 @@ export function DataProvider({ children, onError }) {
       saveComp: (c) => put('companies', setComps, 'comps', c),
       async deleteReq(id) {
         const map = new Map(latest.current.reqs); map.delete(id); latest.current.reqs = map; setReqs(map);
-        if (db.current) { try { await db.current.doc('requests/' + id).delete(); } catch { onError?.('ลบไม่สำเร็จ'); } } else saveLocal({ reqs: map });
+        if (SHEETS_API_URL) { try { await sheetsRequest(authToken, { action: 'delete', collection: 'requests', id }); } catch (e) { onError?.('ลบไม่สำเร็จ: ' + (e.message || e)); } }
+        else if (db.current) { try { await db.current.doc('requests/' + id).delete(); } catch { onError?.('ลบไม่สำเร็จ'); } } else saveLocal({ reqs: map });
       },
       async saveCfg(c) {
         const next = { ...DEFAULT_CONFIG, ...c }; latest.current.cfg = next; setCfg(next);
-        if (db.current) { try { await db.current.doc('config/main').set(next); } catch { onError?.('บันทึกการตั้งค่าไม่สำเร็จ'); } } else saveLocal({ cfg: next });
+        if (SHEETS_API_URL) { try { await sheetsRequest(authToken, { action: 'saveConfig', data: next }); } catch (e) { onError?.('บันทึกการตั้งค่าไม่สำเร็จ: ' + (e.message || e)); } }
+        else if (db.current) { try { await db.current.doc('config/main').set(next); } catch { onError?.('บันทึกการตั้งค่าไม่สำเร็จ'); } } else saveLocal({ cfg: next });
       },
     };
-  }, []);
+  }, [authToken, onError]);
 
   /** Store an attachment: claude.ai assets when available; otherwise this browser (IndexedDB), or inline for small images (inline: true). */
   const upload = async (file, { inline } = {}) => {
@@ -79,7 +116,7 @@ export function DataProvider({ children, onError }) {
       const r = await assets.upload(file);
       return { id: r.id, name: file.name, type: r.contentType || file.type, size: r.sizeBytes || file.size };
     }
-    if (mode !== 'local') throw new Error('อัปโหลดไฟล์ไม่ได้ในตอนนี้ (ไม่มีสิทธิ์หรือระบบไม่พร้อม)');
+    if (!['local', 'sheets'].includes(mode)) throw new Error('อัปโหลดไฟล์ไม่ได้ในตอนนี้ (ไม่มีสิทธิ์หรือระบบไม่พร้อม)');
     if (inline) return { dataUrl: await fileToDataUrl(file), name: file.name, type: file.type, size: file.size };
     return { id: await putLocalFile(file), name: file.name, type: file.type, size: file.size };
   };
@@ -101,6 +138,6 @@ export function DataProvider({ children, onError }) {
     return reqsN.size;
   };
 
-  const value = { reqs, comps, cfg, mode, canUpload: !!assets || mode === 'local', downloads, upload, exportAll, importAll, ...api };
+  const value = { reqs, comps, cfg, mode, canUpload: !!assets || ['local', 'sheets'].includes(mode), downloads, upload, exportAll, importAll, ...api };
   return <DataCtx.Provider value={value}>{children}</DataCtx.Provider>;
 }

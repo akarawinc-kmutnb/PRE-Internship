@@ -8,6 +8,12 @@ export const useUi = () => useContext(UiCtx);
 const UI_KEY = 'intern.ui3';
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}'); } catch { return {}; } })();
+const savedAuth = (() => {
+  try {
+    const user = JSON.parse(localStorage.getItem('intern.auth') || 'null');
+    return user?.expiresAt > Date.now() ? user : null;
+  } catch { return null; }
+})();
 
 export function UiProvider({ children, initial }) {
   const [role, setRole] = useState(initial?.role || saved.role || 'staff');
@@ -17,7 +23,7 @@ export function UiProvider({ children, initial }) {
   const [query, setQuery] = useState(initial?.query || '');
   const [name, setNameState] = useState(() => { try { return localStorage.getItem('intern.me') || ''; } catch { return ''; } });
   const [authUser, setAuthUser] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('intern.auth') || 'null'); } catch { return null; }
+    return savedAuth;
   });
   const [dialog, setDialog] = useState(initial?.dialog || null);
   const [toastMsg, setToastMsg] = useState('');
@@ -25,10 +31,10 @@ export function UiProvider({ children, initial }) {
 
   useEffect(() => { try { localStorage.setItem(UI_KEY, JSON.stringify({ role, sid, advTab })); } catch {} }, [role, sid, advTab]);
   const setName = (v) => { setNameState(v); try { localStorage.setItem('intern.me', v); } catch {} };
-  const signIn = (email, displayName) => {
+  const signIn = (email, displayName, idToken, expiresAt) => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = displayName.trim();
-    const user = { email: cleanEmail, name: cleanName, verifiedAt: Date.now() };
+    const user = { email: cleanEmail, name: cleanName, idToken, expiresAt, verifiedAt: Date.now() };
     setAuthUser(user);
     setName(cleanName);
     try { localStorage.setItem('intern.auth', JSON.stringify(user)); } catch {}

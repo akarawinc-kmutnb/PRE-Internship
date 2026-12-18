@@ -25,7 +25,7 @@ export function EmailLogin() {
             const bytes = Uint8Array.from(window.atob(base64), (c) => c.charCodeAt(0));
             const payload = JSON.parse(new TextDecoder().decode(bytes));
             if (!payload.email_verified || !payload.email) throw new Error('อีเมลยังไม่ได้ยืนยันโดย Google');
-            ui.signIn(payload.email, payload.name || payload.email);
+            ui.signIn(payload.email, payload.name || payload.email, response.credential, Number(payload.exp) * 1000);
           } catch (e) {
             setError(e.message || 'ไม่สามารถยืนยันบัญชี Google ได้');
           }
@@ -91,7 +91,7 @@ export function RoleBar() {
   const { mode, cfg } = useData();
   const ui = useUi();
   const pending = usePending();
-  const banner = mode === 'db' ? 'เชื่อมต่อฐานข้อมูลกลางแล้ว ทุกคนเห็นข้อมูลชุดเดียวกัน' : mode === 'local' ? (window.claude ? 'โหมดออฟไลน์: ข้อมูลบันทึกเฉพาะในเบราว์เซอร์นี้' : 'ข้อมูลและไฟล์แนบบันทึกในเบราว์เซอร์นี้ สำรองหรือย้ายข้อมูลได้ที่ปุ่มตั้งค่า') : 'กำลังเชื่อมต่อฐานข้อมูล…';
+  const banner = mode === 'db' ? 'เชื่อมต่อฐานข้อมูลกลางแล้ว ทุกคนเห็นข้อมูลชุดเดียวกัน' : mode === 'sheets' ? 'เชื่อมต่อ Google Sheets แล้ว · ไฟล์แนบยังอยู่ในเบราว์เซอร์ผู้ส่ง' : mode === 'sheets-auth' ? 'เข้าสู่ระบบด้วย Google เพื่อเชื่อมต่อฐานข้อมูล' : mode === 'sheets-error' ? 'เชื่อมต่อ Google Sheets ไม่สำเร็จ' : mode === 'local' ? (window.claude ? 'โหมดออฟไลน์: ข้อมูลบันทึกเฉพาะในเบราว์เซอร์นี้' : 'ข้อมูลและไฟล์แนบบันทึกในเบราว์เซอร์นี้ สำรองหรือย้ายข้อมูลได้ที่ปุ่มตั้งค่า') : 'กำลังเชื่อมต่อฐานข้อมูล…';
   return (
     <div className="rolebar"><div className="wrap rb">
       <div className="hint"><span className="dot" /><span>{banner}</span></div>

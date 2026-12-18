@@ -7,8 +7,8 @@ import './styles.css';
 
 // Data errors surface as toasts, so the data layer sits inside the UI layer.
 function WithData({ children }) {
-  const { toast } = useUi();
-  return <DataProvider onError={toast}>{children}</DataProvider>;
+  const { toast, authUser } = useUi();
+  return <DataProvider onError={toast} authToken={authUser?.idToken}>{children}</DataProvider>;
 }
 
 function start(saved = {}) {
