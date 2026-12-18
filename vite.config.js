@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite';
-
-export default defineConfig({
-  base: '/PRE-Internship/'
-});
+import react from '@vitejs/plugin-react';
+// base './' so the built files load by relative path inside the artifact
+export default defineConfig({ plugins: [react()], base: './', build: { outDir: 'dist', assetsDir: 'assets' } });
